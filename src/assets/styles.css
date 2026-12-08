@@ -486,3 +486,13 @@ p{margin:0}
 .consent input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--teal)}
 #apply-form{grid-template-columns:1fr 1fr}
 @media (max-width:640px){#apply-form{grid-template-columns:1fr;padding:28px!important}}
+/* ---------- CEO letter ---------- */
+.ceo-grid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:64px;align-items:start}
+.ceo-photo{position:sticky;top:110px}
+.ceo-photo .media{max-width:none}
+.ceo-name{margin-top:16px;font-weight:700;color:var(--navy);font-size:18px}.ceo-name span{display:block;font-weight:500;color:#44616A;font-size:15px}
+.ceo-letter{display:flex;flex-direction:column;gap:18px;max-width:720px}
+.ceo-letter > p:not(.eyebrow){color:var(--ink-soft);font-size:17px;line-height:1.75}
+.ceo-letter .ceo-sign{color:var(--navy)!important;margin-top:8px}
+@media (max-width:900px){.ceo-grid{grid-template-columns:1fr;gap:32px}.ceo-photo{position:static;max-width:380px}}
+.ceo-letter .ceo-hello{font-weight:700;color:var(--navy)!important;font-size:19px!important}

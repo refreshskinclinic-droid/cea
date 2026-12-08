@@ -461,3 +461,4 @@ p{margin:0}
 .iso-body dt{color:#44616A}.iso-body dd{margin:0;font-weight:600}
 @media (max-width:600px){.iso-card{grid-template-columns:1fr}.iso-img{max-width:240px}}
 .site-header .container{max-width:1680px}
+.mosaic img.pos-lines{object-position:center 88%}

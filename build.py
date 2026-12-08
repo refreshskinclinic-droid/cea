@@ -359,9 +359,9 @@ f'''<section class="hero" data-slider>
       <div class="faq reveal">{faq_html()}</div>
       <div class="mosaic reveal" aria-hidden="true">
         <div class="media tall">{img("station-team.jpg", "")}</div>
-        <div class="media">{img("winter-walk.jpg", "")}</div>
-        <div class="media">{img("g-substation.jpg", "")}</div>
-        <div class="media wide">{img("renewable.jpg", "")}</div>
+        <div class="media">{img("turbines-desert.jpg", "")}</div>
+        <div class="media">{img("nacelle.jpg", "")}</div>
+        <div class="media wide">{img("powerlines.jpg", "", "pos-lines")}</div>
       </div>
     </div>
   </div>

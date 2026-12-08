@@ -1,0 +1,902 @@
+#!/usr/bin/env python3
+"""Builds the static CEA site: shared header/footer + page bodies -> dist/."""
+import os, shutil, pathlib
+
+ROOT = pathlib.Path(__file__).parent
+SRC = ROOT / "src"
+DIST = ROOT / os.environ.get("OUT", "dist")
+
+NAV = [
+    ("index.html", "Нүүр"),
+    ("about.html", "Бидний тухай"),
+    ("station.html", "Станцын тухай"),
+    ("sustainability.html", "Тогтвортой хөгжил"),
+    ("procurement.html", "Худалдан авалт"),
+    ("news.html", "Мэдээ"),
+    ("careers.html", "Ажлын байр"),
+    ("contact.html", "Холбоо барих"),
+]
+
+ARROW = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>'
+
+TURBINES = '''<svg aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice">
+<rect width="1440" height="800" fill="#0E3B49"/>
+<circle cx="1120" cy="600" r="160" fill="#1B5466"/>
+<rect y="680" width="1440" height="120" fill="#0B1F24"/>
+<g stroke="#3F7584" stroke-width="6" stroke-linecap="round"><line x1="980" y1="260" x2="980" y2="680"/><line x1="1240" y1="350" x2="1240" y2="680"/><line x1="770" y1="420" x2="770" y2="680"/></g>
+<g class="rotor" style="transform-origin:980px 260px" stroke="#6FA3B0" stroke-width="7" stroke-linecap="round"><line x1="980" y1="260" x2="980" y2="105"/><line x1="980" y1="260" x2="1114" y2="337"/><line x1="980" y1="260" x2="846" y2="337"/></g>
+<g class="rotor slow" style="transform-origin:1240px 350px" stroke="#5A8F9D" stroke-width="5" stroke-linecap="round"><line x1="1240" y1="350" x2="1240" y2="243"/><line x1="1240" y1="350" x2="1333" y2="403"/><line x1="1240" y1="350" x2="1147" y2="403"/></g>
+<g class="rotor fast" style="transform-origin:770px 420px" stroke="#4E8291" stroke-width="4" stroke-linecap="round"><line x1="770" y1="420" x2="770" y2="338"/><line x1="770" y1="420" x2="841" y2="461"/><line x1="770" y1="420" x2="699" y2="461"/></g>
+<circle cx="980" cy="260" r="9" fill="#C8F31D"/><circle cx="1240" cy="350" r="7" fill="#C8F31D"/><circle cx="770" cy="420" r="6" fill="#C8F31D"/>
+</svg>'''
+
+DECO = '''<svg class="deco" aria-hidden="true" viewBox="0 0 400 400" fill="none" stroke="#2E5562" stroke-width="6" stroke-linecap="round"><line x1="200" y1="160" x2="200" y2="400"/><g class="rotor slow" style="transform-origin:200px 160px"><line x1="200" y1="160" x2="200" y2="20"/><line x1="200" y1="160" x2="321" y2="230"/><line x1="200" y1="160" x2="79" y2="230"/></g><circle cx="200" cy="160" r="10" fill="#C8F31D" stroke="none"/></svg>'''
+
+
+def img(src, alt, cls=""):
+    return f'<img src="images/{src}" alt="{alt}" loading="lazy" data-fallback class="{cls}">'
+
+
+def header(active):
+    links = "\n".join(
+        f'<a href="{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>'
+        for href, label in NAV[1:]
+    )
+    return f'''<a class="skip" href="#main">Үндсэн агуулга руу шилжих</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="Клин Энержи Ази – Нүүр хуудас">
+      <img src="images/logo.gif" alt="" width="44" height="44" data-fallback>
+      <span class="brand-name">CLEAN ENERGY ASIA</span>
+    </a>
+    <nav id="main-nav" class="main-nav" aria-label="Үндсэн цэс">
+      {links}
+      <a class="btn btn-lime nav-cta-mobile" href="partnership.html">Хамтран ажиллах</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn-lime" href="partnership.html">Хамтран ажиллах</a>
+      <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Цэс нээх">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+</header>'''
+
+
+FOOTER = f'''<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-name" style="color:#fff;font-size:20px">CLEAN ENERGY ASIA</span>
+        <p>Сөүлийн гудамж 21, Найман зовхис барилга, 10-р давхар<br>Сүхбаатар дүүрэг, 1-р хороо, Улаанбаатар 14251</p>
+        <p>Утас: <a href="tel:+97670003183">(976) 7000-3183</a><br>И-мэйл: <a href="mailto:info@cea.mn">info@cea.mn</a></p>
+      </div>
+      <nav class="footer-nav" aria-label="Доод цэс">
+        <a href="about.html">Бидний тухай</a>
+        <a href="station.html">Станцын тухай</a>
+        <a href="sustainability.html">Тогтвортой хөгжил</a>
+        <a href="procurement.html">Худалдан авах ажиллагаа</a>
+        <a href="news.html">Мэдээ</a>
+        <a href="careers.html">Ажлын байр</a>
+        <a href="partnership.html">Хамтран ажиллах</a>
+        <a href="contact.html">Холбоо барих</a>
+        <a href="contact.html#feedback">Санал хүсэлт</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Клин Энержи Ази ХХК. Бүх эрх хуулиар хамгаалагдсан.</span>
+      <div class="social">
+        <a href="https://www.facebook.com/TsetsiiWindFarm" aria-label="Facebook – Цэций салхин парк">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>'''
+
+
+def page(filename, title, description, body):
+    extra = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="assets/turbines3d.js"></script>\n') if filename == "index.html" else ""
+    return f'''<!DOCTYPE html>
+<html lang="mn" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/hero.jpg">
+<link rel="icon" href="images/logo.gif">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+{header(filename)}
+<main id="main">
+{body}
+</main>
+{FOOTER}
+<script src="assets/main.js"></script>
+{extra}</body>
+</html>
+'''
+
+
+def page_hero(eyebrow, h1, lead=""):
+    lead_html = f'<p class="lead">{lead}</p>' if lead else ""
+    return f'''<section class="page-hero">
+  <div class="container">
+    {DECO}
+    <p class="breadcrumb"><a href="index.html">Нүүр</a> / {eyebrow}</p>
+    <h1>{h1}</h1>
+    {lead_html}
+  </div>
+</section>'''
+
+
+def cta_pair():
+    return f'''<section class="section-tight">
+  <div class="container cta-pair">
+    <div class="cta cta-teal reveal">
+      <h2>Нээлттэй ажлын байр</h2>
+      <p>Монголын сэргээгдэх эрчим хүчний салбарт бидэнтэй хамт ажиллаарай.</p>
+      <a class="btn btn-white" href="careers.html">Ажлын байр харах {ARROW}</a>
+    </div>
+    <div class="cta cta-lime reveal">
+      <h2>Асуулт байна уу?</h2>
+      <p>Бидэнтэй холбогдоорой. 24 цагийн дотор хариу өгнө.</p>
+      <a class="btn btn-dark" href="contact.html">Холбоо барих {ARROW}</a>
+    </div>
+  </div>
+</section>'''
+
+
+# ---------------- Shared data ----------------
+NEWS = [
+    # (date, category, title, summary, image)
+    ("2026.02.25", "community", "Цагаан сарын дэмжлэг үзүүллээ", "Нутгийн 70-аас дээш насны ахмад настантай 50 өрхөд баярын дэмжлэг үзүүлэв.", "news-elders.jpg"),
+    ("2025.09.15", "community", "Сургалтын төлбөрийн тэтгэлэг олголоо", "Цогтцэций сумын сурлагаар тэргүүлэгч таван оюутанд 2025–2026 оны хичээлийн жилийн тэтгэлэг олгов.", "news-scholarship.jpg"),
+    ("2025.06", "company", "Японы талын хөрөнгө оруулагчид ирлээ", "Хөрөнгө оруулагч захирлууд Цэций салхин паркийн үйл ажиллагаатай танилцаж, хамтын ажиллагааны талаар ярилцав.", "news-investors.jpg"),
+    ("2025.05.19", "safety", "Диспетчерийн төвийн хяналтаар 99% үнэлгээ авлаа", "Алсын зайн хяналт шалгалтаар станцын эрсдэлийг бага гэж үнэлж, нийт үнэлгээ 99% гарав.", "nacelle.jpg"),
+    ("2025.05.08", "company", "Ажилтнуудын тасралтгүй сургалт", "4–5-р сард 40 ажилтан зургаан төрлийн сургалтад хамрагдав.", "news-training.jpg"),
+    ("2025.05.08", "community", "Нүүдэлчин шувуудын өдөр 2025", "Сурагчид сургалт, шувуу ажиглах аялалд оролцож, зургийн уралдаанд 61 бүтээл ирүүлэв.", "news-birds.jpg"),
+    ("2025.04.25", "community", "Хаврын мод тарих өдөр", "Үндэсний мод тарих өдөрт нэгдэж, орон нутгийн цэцэрлэгт хүрээлэнд мод тарив.", "news-trees.jpg"),
+    ("2025", "company", "Үйлдвэрлэлийн төлөвлөгөөг 111.6%-иар биелүүллээ", "2024 онд ослын тохиолдолгүй ажиллаж, 184.4 сая кВт·ц цахилгаан нийлүүлэв.", "turbines-desert.jpg"),
+    ("2024.12.26", "safety", "Аюулгүй, эрүүл ажлын байрны шагнал", "Хөдөлмөрийн яамнаас ажлын байрны эрүүл мэнд, аюулгүй байдлын үндэсний шагнал хүртэв.", "news-safety-award.jpg"),
+    ("2024.12.04", "safety", "ISO гэрчилгээгээ дахин баталгаажууллаа", "ISO 9001, 45001, 14001 стандартын давтан баталгаажуулалтын аудитыг амжилттай давав.", "iso4.jpg"),
+]
+CAT = {"company": "Компани", "community": "Орон нутаг", "safety": "Аюулгүй ажиллагаа"}
+
+
+def news_card(n):
+    date, cat, title, summary, image = n
+    return f'''<a class="news-card reveal" href="news.html" data-news-cat="{cat}">
+      <div class="media">{img(image, "")}</div>
+      <div class="news-body">
+        <div class="news-meta">{CAT[cat]} <time>{date}</time></div>
+        <h3 class="h3">{title}</h3>
+        <p>{summary}</p>
+      </div>
+    </a>'''
+
+
+# ---------------- Pages ----------------
+PAGES = {}
+
+ticker_items = "".join(
+    f'<a href="news.html">{n[2]} <span>| {n[0]}</span></a>' for n in NEWS[:5]
+)
+
+PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+
+FAQ = [
+    ("Цэций салхин цахилгаан станц хаана байрладаг вэ?", "Өмнөговь аймгийн Цогтцэций сумын төвөөс өмнө зүгт 22 км, Улаанбаатар хотоос өмнө зүгт ойролцоогоор 542 км-т байрладаг."),
+    ("Станц хэдэн турбинтэй, хүчин чадал нь хэд вэ?", "Данийн Vestas компанийн V110-2.0 МВт загварын 25 турбинтэй, нийт суурилагдсан хүчин чадал нь 50 МВт."),
+    ("Цахилгааныг сүлжээнд хэрхэн нийлүүлдэг вэ?", "110 кВ-ын хос хэлхээт агаарын шугамаар Таван толгойн дэд станцад нийлүүлж, Төвийн эрчим хүчний нэгдсэн сүлжээнд зэрэгцээ ажилладаг."),
+    ("Компанийг хэн үүсгэн байгуулсан бэ?", "2012 онд “Ньюком” ХХК (51%), “Эс Би Энержи Корп” (49%) хамтран үүсгэн байгуулсан."),
+    ("Нийлүүлэгчээр хэрхэн бүртгүүлэх вэ?", "Холбоо барих хуудасны маягтаар “Нийлүүлэгчээр бүртгүүлэх” сэдвийг сонгон илгээх, эсвэл info@cea.mn хаягаар холбогдоно уу."),
+]
+
+def faq_html():
+    return "".join(f'<details><summary>{q}<span class="pm">{PLUS}</span></summary><p>{a}</p></details>' for q, a in FAQ)
+
+SCENE_SVG = TURBINES.replace('<svg ', '<svg class="scene" ', 1)
+
+PAGES["index.html"] = ("Клин Энержи Ази ХХК – Цэций салхин цахилгаан станц",
+"Клин Энержи Ази ХХК нь Өмнөговь аймгийн Цэций салхин цахилгаан станцыг ажиллуулдаг. Бид Монголын салхиар баялаг бүтээнэ.",
+f'''<section class="hero" data-slider>
+  <div class="hero-media">
+    <div class="hero-photo"></div>
+  </div>
+  <button class="hero-play" type="button" aria-label="Слайдыг зогсоох" aria-pressed="false">
+    <svg class="i-pause" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+    <svg class="i-play" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div class="hero-stats-col" aria-label="Гол үзүүлэлт">
+    <div class="hs"><span>Суурилагдсан хүчин чадал</span><strong>50 МВт</strong></div>
+    <div class="hs"><span>Салхин турбин</span><strong>25</strong></div>
+    <div class="hs"><span>Хөрөнгө оруулалт</span><strong>$130 сая</strong></div>
+  </div>
+  <a class="scroll-cue" href="#about-home"><i></i>Доош гүйлгэх</a>
+  <div class="container hero-inner">
+    <div class="slides" aria-live="polite">
+      <div class="slide active" id="slide-1">
+        <div class="slide-text">
+          <p class="eyebrow" style="color:#C8F31D;margin-bottom:14px">Клин Энержи Ази ХХК</p>
+          <h1 class="words">Монголын салхины эрчим</h1>
+          <p>Бид Монголын салхиар баялаг бүтээж, Говийн бүсийн анхны салхин цахилгаан станцыг ажиллуулж байна.</p>
+        </div>
+        <div class="hero-actions"><a class="btn btn-lime" href="about.html">Бидний тухай {ARROW}</a><a class="btn btn-ghost" href="station.html">Станцтай танилцах</a></div>
+      </div>
+      <div class="slide" id="slide-2" aria-hidden="true">
+        <div class="slide-text">
+          <p class="eyebrow" style="color:#C8F31D;margin-bottom:14px">Цэций салхин цахилгаан станц</p>
+          <h2 class="slide-title words">50 МВт цэвэр эрчим хүч</h2>
+          <p>25 салхин турбин Төвийн эрчим хүчний нэгдсэн сүлжээнд тасралтгүй цахилгаан нийлүүлдэг.</p>
+        </div>
+        <div class="hero-actions"><a class="btn btn-lime" href="station.html" tabindex="-1">Станцтай танилцах {ARROW}</a></div>
+      </div>
+      <div class="slide" id="slide-3" aria-hidden="true">
+        <div class="slide-text">
+          <p class="eyebrow" style="color:#C8F31D;margin-bottom:14px">Тогтвортой хөгжил</p>
+          <h2 class="slide-title words">Ирээдүйн төлөөх эрчим хүч</h2>
+          <p>ISO 9001, 14001, 45001 стандартаар баталгаажсан нэгдсэн удирдлагын тогтолцоотой ажилладаг.</p>
+        </div>
+        <div class="hero-actions"><a class="btn btn-lime" href="sustainability.html" tabindex="-1">Дэлгэрэнгүй {ARROW}</a></div>
+      </div>
+    </div>
+    <div class="slide-nav" role="group" aria-label="Слайд сонгох">
+      <button class="slide-tab active" type="button" data-slide="0" aria-controls="slide-1" aria-current="true"><span class="bar"></span>Бидний тухай</button>
+      <button class="slide-tab" type="button" data-slide="1" aria-controls="slide-2"><span class="bar"></span>Цэций салхин парк</button>
+      <button class="slide-tab" type="button" data-slide="2" aria-controls="slide-3"><span class="bar"></span>Тогтвортой хөгжил</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about-home">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Бидний тухай</span>
+      <h2 class="h2 reveal">Монголын салхийг <em>цэвэр эрчим хүч</em> болгоно</h2>
+    </div>
+    <div class="about-split">
+      <div class="about-photo reveal">
+        {SCENE_SVG}
+        <div class="media">{img("station-team.jpg", "Цэций салхин цахилгаан станц")}</div>
+        <div class="float-stat"><strong>111.6%</strong><span>2024 оны үйлдвэрлэлийн төлөвлөгөөний биелэлт</span></div>
+      </div>
+      <div class="about-text reveal">
+        <p class="lead">2012 онд “Ньюком” ХХК (51%), “Эс Би Энержи Корп” (49%) хамтран үүсгэн байгуулсан. 2017 онд Говийн бүсийн анхны салхин цахилгаан станцыг ашиглалтад оруулж, Монголд сэргээгдэх эрчим хүчний олон улсын шилдэг туршлагыг нутагшуулж байна.</p>
+        <ul class="check-list">
+          <li>130 сая ам.долларын хөрөнгө оруулалт, EBRD ба JICA-ийн санхүүжилт</li>
+          <li>Барилгын үеэр 300 гаруй ажлын байр</li>
+          <li>ISO 9001, 14001, 45001 нэгдсэн гэрчилгээ</li>
+        </ul>
+        <div><a class="btn btn-dark" href="about.html">Дэлгэрэнгүй {ARROW}</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Бидний үр дүн</span>
+      <h2 class="h2 reveal">Хэмжигдэхүйц, <em>бодит</em> үр дүн</h2>
+    </div>
+    <div class="globe-wrap reveal">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="gcard g1"><strong>50 МВт</strong><span>Суурилагдсан хүчин чадал</span></div>
+      <div class="gcard g2"><strong>184.4 сая</strong><span>кВт·ц цахилгаан, 2024 онд</span></div>
+      <div class="gcard g3"><strong>0</strong><span>Ослын тохиолдол, 2024 онд</span></div>
+      <div class="gcard g4"><strong>99%</strong><span>Диспетчерийн хяналтын үнэлгээ, 2025</span></div>
+    </div>
+    <p class="tagline reveal"><b>Аюулгүй.</b> Цэвэр. Тогтвортой.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Яагаад CEA гэж</span>
+      <h2 class="h2 reveal">Хариуцлагатай, <em>тогтвортой</em> эрчим хүч</h2>
+    </div>
+    <div class="stack-cards">
+      <article class="scard">
+        <div class="scard-body"><span class="n">01</span><p class="kicker">Чанар ба стандарт</p><h3>Нэгдсэн удирдлагын тогтолцоо</h3><p>2024 оноос ISO 9001, 14001, 45001 стандартын нэгдсэн удирдлагын тогтолцоог нэвтрүүлж, жил бүр баталгаажуулж байна.</p></div>
+        <div class="media">{img("g-team.jpg", "Клин Энержи Ази-ийн баг")}</div>
+      </article>
+      <article class="scard">
+        <div class="scard-body"><span class="n">02</span><p class="kicker">Аюулгүй ажиллагаа</p><h3>Аюулгүй байдал нэгдүгээрт</h3><p>Аюулгүй, эрүүл ажлын байрны үндэсний шагналыг 2024 онд хүртсэн бөгөөд осол, зөрчлөөс урьдчилан сэргийлэхийг эрхэмлэдэг.</p></div>
+        <div class="media">{img("g-orange.jpg", "Аюулгүй ажиллагааны хувцастай ажилтнууд")}</div>
+      </article>
+      <article class="scard">
+        <div class="scard-body"><span class="n">03</span><p class="kicker">Байгаль орчин</p><h3>Говийн байгальд ээлтэй</h3><p>Биологийн олон янз байдал, бэлчээрийн хяналт хийж, байгаль орчны үнэлгээгээ 5 жил тутам шинэчилдэг.</p></div>
+        <div class="media">{img("green.jpg", "")}</div>
+      </article>
+      <article class="scard">
+        <div class="scard-body"><span class="n">04</span><p class="kicker">Орон нутаг</p><h3>Цогтцэций сумтай хамт</h3><p>Оюутны тэтгэлэг, ахмадын дэмжлэг, малчдад тэжээлийн тусламж зэргээр орон нутгийн хөгжилд тогтмол хувь нэмэр оруулдаг.</p></div>
+        <div class="media">{img("news-scholarship.jpg", "")}</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Мэдээ</span>
+      <div class="reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap"><h2 class="h2">Шинэ <em>мэдээ</em></h2><a class="btn btn-dark" href="news.html">Бүх мэдээ {ARROW}</a></div>
+    </div>
+    <div class="grid-3">
+      {"".join(news_card(n) for n in NEWS[:3])}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Түгээмэл асуулт</span>
+      <h2 class="h2 reveal">Асуулт <em>хариулт</em></h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq reveal">{faq_html()}</div>
+      <div class="mosaic reveal" aria-hidden="true">
+        <div class="media tall">{img("station-team.jpg", "")}</div>
+        <div class="media">{img("winter-walk.jpg", "")}</div>
+        <div class="media">{img("g-substation.jpg", "")}</div>
+        <div class="media wide">{img("renewable.jpg", "")}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <div class="final-cta reveal">
+      {TURBINES}
+      <h2 class="words">Монголын ирээдүйг салхиар хамтдаа бүтээе</h2>
+      <p>Хамтын ажиллагаа, нийлүүлэлт, ажлын байрны талаар бидэнтэй холбогдоорой.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn btn-lime" href="partnership.html">Хамтран ажиллах {ARROW}</a><a class="btn btn-ghost" href="contact.html">Холбоо барих</a></div>
+    </div>
+  </div>
+</section>''')
+
+
+PAGES["about.html"] = ("Бидний тухай – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн танилцуулга, алсын хараа, эрхэм зорилго, үнэт зүйлс, түүхэн замнал.",
+f'''{page_hero("Бидний тухай", "Монголын салхиар <span style=\"color:#C8F31D\">баялаг бүтээнэ</span>", "Бид Өмнөговь аймагт байрлах Цэций салхин цахилгаан станцыг ажиллуулж, Монголд сэргээгдэх эрчим хүчний олон улсын шилдэг туршлагыг нутагшуулж байна.")}
+
+<section class="section">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Компанийн <em>танилцуулга</em></h2>
+      <p class="lead reveal">Цэций салхин паркийн 130 сая ам.долларын санхүүжилтийн 30 орчим хувийг хувьцаа эзэмшигчид, 70 орчим хувийг Европын сэргээн босголт, хөгжлийн банк (EBRD) болон Японы олон улсын хамтын ажиллагааны агентлаг (JICA)-ийн зээлээр бүрдүүлсэн. Барилгын ажлын үеэр 300 гаруй ажлын байр бий болгосон.</p>
+    </div>
+    <div class="stats light reveal">
+      <div class="stat"><strong>$130 <small>сая</small></strong><span>Хөрөнгө оруулалт</span></div>
+      <div class="stat"><strong>300<small>+</small></strong><span>Барилгын үеийн ажлын байр</span></div>
+      <div class="stat"><strong>100<small>%</small></strong><span>Сэргээгдэх эрчим хүч</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container grid-2" style="align-items:center">
+    <div class="media ratio-photo round reveal">{img("ceo.jpg", "Гүйцэтгэх захирал Д.Ганхуяг")}</div>
+    <div class="stack reveal">
+      <p class="eyebrow" style="color:#0E6B75">Гүйцэтгэх захирлын мэндчилгээ</p>
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Говийн бүсийн анхны салхин цахилгаан станц</h2>
+      <p class="lead">2017 онд ашиглалтад орсон Цэций салхин цахилгаан станц нь эрчим хүчний системд 50 МВт сэргээгдэх эрчим хүчний хүчин чадал нэмсэн. Бид Цогтцэций сумын малчид, өрхүүдэд тэжээлийн дэмжлэг зэрэг орон нутгийн хөтөлбөрүүдийг тогтмол хэрэгжүүлж байна.</p>
+      <p style="font-weight:700">Д.Ганхуяг<br><span style="font-weight:500;color:#44616A">Гүйцэтгэх захирал</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card reveal" style="padding:44px">
+      <p class="eyebrow" style="color:#0E6B75">Алсын хараа</p>
+      <h3 class="h3" style="font-size:28px">Дэлхийд тэргүүлэх салхин цахилгаан станц болох</h3>
+    </div>
+    <div class="card reveal" style="padding:44px;background:#0B1F24;color:#fff">
+      <p class="eyebrow" style="color:#C8F31D">Эрхэм зорилго</p>
+      <h3 class="h3" style="font-size:28px">Монголын салхиар үнэ цэн бүтээх</h3>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:64px">Бидний <em>замнал</em></h2>
+    <div class="timeline reveal">
+      <div class="tl-item"><strong>2008</strong><p>Салхины нөөцийн судалгаа эхэлсэн</p></div>
+      <div class="tl-item"><strong>2012</strong><p>Компани байгуулагдсан</p></div>
+      <div class="tl-item"><strong>2016</strong><p>Станцын барилгын ажил эхэлсэн</p></div>
+      <div class="tl-item"><strong>2017</strong><p>Сүлжээнд холбогдож, арилжааны ашиглалтад орсон</p></div>
+      <div class="tl-item"><strong>2024</strong><p>ISO 9001, 14001, 45001 нэгдсэн гэрчилгээ авсан</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Байгууллагын <em>бүтэц</em></h2>
+      <p class="lead reveal">Төв оффис: Улаанбаатар хот, Сөүлийн гудамж 21, Найман Зовхис байр, 10 давхар.</p>
+    </div>
+    <div class="grid-2" style="align-items:start">
+      <a class="media round reveal org" href="images/org-chart.jpg" target="_blank" rel="noopener">{img("org-chart.jpg","Клин Энержи Ази ХХК-ийн бүтэц")}</a>
+      <div class="media ratio-photo round reveal">{img("office.jpg","Найман Зовхис байр, Улаанбаатар")}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:48px">Шагнал, <em>өргөмжлөл</em></h2>
+    <div class="awards">
+      <figure class="award reveal">{img("award-apa2017.png","Asian Power Awards 2017")}<figcaption>Asian Power Awards 2017</figcaption></figure>
+      <figure class="award reveal">{img("award-apa2018.png","Asian Power Awards 2018")}<figcaption>Asian Power Awards 2018</figcaption></figure>
+      <figure class="award reveal">{img("award-ijglobal.png","IJGlobal Awards 2017")}<figcaption>IJGlobal Awards 2017</figcaption></figure>
+      <figure class="award reveal">{img("award-energyglobe.png","Energy Globe National Award 2019")}<figcaption>Energy Globe National Award 2019 — Цэций салхин парк</figcaption></figure>
+    </div>
+    <div class="grid-2" style="margin-top:24px">
+      <figure class="photo-cap reveal"><div class="media ratio-photo round">{img("news-safety-award.jpg","Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага-2023 шагнал")}</div><figcaption>“Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага-2023” — Нэгдүгээр байр</figcaption></figure>
+      <figure class="photo-cap reveal"><div class="media ratio-photo round">{img("news-award-ceremony.jpg","Шагнал гардуулах ёслол")}</div><figcaption>Шагнал гардуулах ёслол</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:40px">Бидэнд <em>итгэдэг</em> түншүүд</h2>
+    <div class="logos reveal">
+      <div>{img("partner-energy.png", "Эрчим хүчний яам")}</div><div>{img("partner-mncci.png", "Монголын Үндэсний Худалдаа Аж Үйлдвэрийн Танхим")}</div><div>{img("partner-giz.png", "GIZ")}</div>
+    </div>
+  </div>
+</section>
+
+{cta_pair()}''')
+
+
+PAGES["station.html"] = ("Цэций салхин цахилгаан станц – Клин Энержи Ази ХХК",
+"50 МВт хүчин чадалтай, Vestas V110-2.0 МВт загварын 25 турбинтэй Цэций салхин цахилгаан станцын танилцуулга.",
+f'''{page_hero("Станцын тухай", "Цэций салхин <span style=\"color:#C8F31D\">цахилгаан станц</span>", "Улаанбаатар хотоос өмнө зүгт 542 км, Өмнөговь аймгийн Цогтцэций сумын төвөөс өмнө зүгт 22 км-т байрладаг.")}
+
+<section class="section">
+  <div class="container">
+    <div class="stats light reveal">
+      <div class="stat"><strong>50 <small>МВт</small></strong><span>Нийт суурилагдсан хүчин чадал</span></div>
+      <div class="stat"><strong>25</strong><span>Vestas V110-2.0 МВт салхин турбин</span></div>
+      <div class="stat"><strong>80 <small>м</small></strong><span>Цамхгийн өндөр</span></div>
+      <div class="stat"><strong>110 <small>кВ</small></strong><span>Хос хэлхээт дамжуулах шугам</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <div class="feature reveal">
+      <div class="media">{img("station-team.jpg", "Цэций салхин цахилгаан станцын турбинууд")}</div>
+      <div class="feature-body">
+        <p class="eyebrow">Товч танилцуулга</p>
+        <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Төвийн эрчим хүчний системд холбогдсон</h2>
+        <p>Станц нь Данийн Vestas компанийн үйлдвэрлэсэн, IEC IIIA ангиллын салхины нөхцөлд зориулсан 25 турбин генератор, 110/35 кВ-ын өндөр хүчдэлийн хуваарилах байгууламж, удирдлага хяналтын тоноглолтой.</p>
+        <p>Үйлдвэрлэсэн цахилгаанаа 110 кВ-ын хоёр хэлхээ агаарын шугамаар Таван толгойн 220/110/35/10 кВ-ын дэд станцад нийлүүлж, Төвийн эрчим хүчний нэгдсэн сүлжээнд зэрэгцээ ажилладаг.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Турбин <em>доторх</em> бүтэц</h2>
+      <p class="lead reveal">Далбаа, салхи чиглүүлэгч (yaw), далбааны өнцөг тохируулах (pitch) систем болон 110/35 кВ-ын хуваарилах байгууламжаас хэрэглэгч хүртэлх зам.</p>
+    </div>
+    <a class="media round reveal org" href="images/station-infographic.jpg" target="_blank" rel="noopener">{img("station-infographic.jpg","Цэций салхин цахилгаан станцын бүтэц, ажиллах зарчим")}</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2" style="align-items:center">
+    <div class="stack reveal">
+      <p class="eyebrow" style="color:#0E6B75">Хэмжээгээр нь</p>
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Цамхаг 80 м, далбаа <em>54 м</em></h2>
+      <p class="lead">Турбины цамхаг 80 метр өндөр, нэг далбаа 54 метр урт. Харьцуулбал Парисын Эйфелийн цамхаг 330 метр өндөр.</p>
+    </div>
+    <div class="media ratio-photo round reveal">{img("eiffel.jpg","Эйфелийн цамхаг ба салхин турбины хэмжээний харьцуулалт")}</div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <div class="feature reveal">
+      <div class="media">{img("powerlines.jpg","110 кВ-ын дамжуулах шугам")}</div>
+      <div class="feature-body">
+        <p class="eyebrow">Дамжуулах шугам</p>
+        <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">110 кВ-ын хос хэлхээ агаарын шугам</h2>
+        <p>Станцын цахилгааныг Таван толгойн дэд станцаар дамжуулан Төвийн эрчим хүчний нэгдсэн сүлжээнд нийлүүлдэг.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Салхи хэрхэн <em>цахилгаан</em> болдог вэ?</h2>
+      <p class="lead reveal">Нарны дулаан агаар мандалд даралтын зөрүү үүсгэж, агаар хөдөлснөөр салхи үүснэ. Турбин энэ хөдөлгөөнийг цахилгаан эрчим хүч болгон хувиргана.</p>
+    </div>
+    <ol class="steps">
+      <li class="reveal">Салхины хурд 3 м/с хүрэхэд турбин цахилгаан үйлдвэрлэж эхэлнэ</li>
+      <li class="reveal">Далбаа эргэж, 3 шатлалт хурдны хайрцаг эргэлтийг 112.8 дахин өсгөнө</li>
+      <li class="reveal">Генераторын ротор эргэж, статорын ороомогт цахилгаан индукцлэнэ</li>
+      <li class="reveal">Конвертер 50 Гц давтамжийг тогтвортой барина</li>
+      <li class="reveal">2.0 МВА трансформатор хүчдэлийг 35 кВ болгон өсгөж дэд станцад нийлүүлнэ</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container grid-2" style="align-items:center">
+    <div class="stack reveal">
+      <p class="eyebrow" style="color:#C8F31D">Энгийн тайлбар</p>
+      <h2 class="h2">Сэргээгдэх <em>эрчим хүч</em> гэж юу вэ?</h2>
+      <p class="lead">Байгальд тасралтгүй нөхөн сэргээгддэг нар, салхи, ус, газрын гүний дулаан зэрэг эх үүсвэрээс гаргаж авдаг цэвэр эрчим хүч юм.</p>
+      <ul class="check-list" style="margin-top:12px">
+        <li>Байгаль орчинд ээлтэй</li>
+        <li>Нөөц нь шавхагдахгүй</li>
+        <li>Агаарын бохирдол, хүлэмжийн хий бага ялгаруулдаг</li>
+      </ul>
+    </div>
+    <div class="media ratio-photo round reveal">{img("renewable.jpg", "Сэргээгдэх эрчим хүч")}</div>
+  </div>
+</section>
+
+{cta_pair()}''')
+
+
+PAGES["sustainability.html"] = ("Тогтвортой хөгжил – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн нэгдсэн удирдлагын бодлого, байгаль орчин, нийгмийн хариуцлага.",
+f'''{page_hero("Тогтвортой хөгжил", "Цэвэр эрчим хүч, <span style=\"color:#C8F31D\">хариуцлагатай</span> үйл ажиллагаа", "Бид Монгол Улсын хууль тогтоомж, олон улсын стандартын дагуу байгаль орчинд сөрөг нөлөө багатай цахилгаан эрчим хүч үйлдвэрлэхийг эрхэмлэдэг.")}
+
+<section class="section">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Нэгдсэн <em>удирдлагын</em> тогтолцоо</h2>
+      <p class="lead reveal">2024 оны 1-р сарын 12-нд чанар, хөдөлмөрийн аюулгүй байдал ба эрүүл ахуй, байгаль орчны удирдлагын нэгдсэн тогтолцоог нэвтрүүлж, гэрчилгээгээ авсан.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card reveal"><p class="eyebrow" style="color:#0E6B75">Чанар</p><h3 class="h3" style="font-size:30px">ISO 9001:2015</h3></article>
+      <article class="card reveal"><p class="eyebrow" style="color:#0E6B75">Байгаль орчин</p><h3 class="h3" style="font-size:30px">ISO 14001:2015</h3></article>
+      <article class="card reveal"><p class="eyebrow" style="color:#0E6B75">ХАБЭА</p><h3 class="h3" style="font-size:30px">ISO 45001:2018</h3></article>
+    </div>
+    <div class="grid-4" style="margin-top:24px">
+      {"".join(f'<a class="cert reveal" href="images/iso{i}.jpg" target="_blank" rel="noopener">{img(f"iso{i}.jpg", t)}<span>{t}</span></a>' for i, t in [(3,"ISO 9001:2015"),(1,"ISO 14001:2015"),(2,"ISO 45001:2018"),(4,"Нэгдсэн менежментийн тогтолцоо")])}
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="policy">
+  <div class="container">
+    <div class="head-row">
+      <span class="label reveal">Бодлого</span>
+      <h2 class="h2 reveal">Нэгдсэн менежментийн <em>тогтолцооны бодлого</em></h2>
+    </div>
+    <p class="policy-we reveal">Бид</p>
+    <ol class="policy-list">
+      <li class="reveal"><span class="pn">01</span><p>Холбогдох хууль тогтоомж, стандартын шаардлагуудыг <b>мөрдөж</b> цэвэр цахилгаан эрчим хүч үйлдвэрлэн, хэрэглэгчид <b>нийлүүлнэ</b>.</p></li>
+      <li class="reveal"><span class="pn">02</span><p>Өөрийн болон бусдын амь нас эрүүл мэндийг хамгаалахад үүрэг хариуцлагаа ухамсарлан оролцдог соёлоо <b>бэхжүүлнэ</b>.</p></li>
+      <li class="reveal"><span class="pn">03</span><p>ЦЭХ-ийг үйлдвэрлэж нийлүүлэх ажиллагаанаас үүдэлтэй байгаль орчинд үзүүлэх сөрөг нөлөөллийг бууруулахад төвлөрч, ажилтан бүр байгаль орчинд ээлтэй дадал зуршлаа <b>хэвшүүлнэ</b>.</p></li>
+      <li class="reveal"><span class="pn">04</span><p>Нэгдсэн менежментийн тогтолцооны хэрэгжилт үр нөлөөг тасралтгүй <b>сайжруулан</b> дэлхийд өрсөлдөхүйц цахилгаан станц болно.</p></li>
+    </ol>
+    <div class="policy-keys reveal">
+      <p class="label">Бодлогын түлхүүр үгс</p>
+      <ul>
+        <li>Мөрдөнө</li><li>Нийлүүлнэ</li><li>Бэхжүүлнэ</li><li>Хэвшүүлнэ</li><li>Сайжруулна</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Жилд үзүүлэх <em>эерэг нөлөө</em></h2>
+      <p class="lead reveal">50 МВт-ын салхин паркийн жилийн тооцоолсон үр өгөөж.</p>
+    </div>
+    <div class="impact-imgs reveal">
+      <figure>{img("impact-co2.jpg","")}<figcaption>Хүлэмжийн хий</figcaption></figure>
+      <figure>{img("impact-coal.jpg","")}<figcaption>Нүүрс</figcaption></figure>
+      <figure>{img("impact-water.jpg","")}<figcaption>Ус</figcaption></figure>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><strong>172.6 <small>сая кВт·ц</small></strong><span>Цахилгаан эрчим хүч</span></div>
+      <div class="stat"><strong>230,000 <small>тн</small></strong><span>Хүлэмжийн хийн ялгарлаас сэргийлсэн</span></div>
+      <div class="stat"><strong>180,000 <small>тн</small></strong><span>Нүүрс хэмнэсэн</span></div>
+      <div class="stat"><strong>1.2 <small>сая тн</small></strong><span>Ус хэмнэсэн</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="stack reveal">
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Байгаль <em>орчин</em></h2>
+      <ul class="check-list">
+        <li>Биологийн олон янз байдлыг сэргээх, ургамал хамгаалах, бэлчээрийн хяналт</li>
+        <li>2017 онд Өмнөговь аймгийн Цогтцэций сумтай орон нутгийн хөгжлийн гэрээ байгуулсан</li>
+        <li>Байгаль орчны үнэлгээ, менежментийн төлөвлөгөөг 5 жил тутам шинэчилдэг</li>
+        <li>Хог хаягдлыг дахин боловсруулах, органик, үлдэгдэл, аюултай гэж 4 ангилж ялгадаг</li>
+      </ul>
+    </div>
+    <div class="stack reveal">
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Нийгмийн <em>хариуцлага</em></h2>
+      <ul class="check-list">
+        <li>Бага орлоготой болон малчин өрхийн 5 хүртэлх оюутны сургалтын төлбөрийг дэмждэг</li>
+        <li>Барилгын үеэр орон нутгийн иргэдийг оролцуулан 300 гаруй ажлын байр бий болгосон</li>
+        <li>Ахмад настан, эмзэг бүлгийн өрхөд жил бүр баярын дэмжлэг үзүүлдэг</li>
+        <li>Орон нутгийн наадам, хүүхдийн арга хэмжээ, мод тарих өдрийг дэмждэг</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Хог хаягдлыг <em>4 ангилж</em> ялгадаг</h2>
+      <p class="lead reveal">Станц болон оффист үүссэн хог хаягдлыг төрлөөр нь ялгаж, дахин боловсруулах боломжтойг нь салгадаг.</p>
+    </div>
+    <div class="grid-4">
+      <figure class="waste reveal"><div class="media">{img("waste-recycle.jpg","")}</div><figcaption><b>01</b> Дахин боловсруулах</figcaption></figure>
+      <figure class="waste reveal"><div class="media">{img("waste-organic.jpg","")}</div><figcaption><b>02</b> Органик</figcaption></figure>
+      <figure class="waste reveal"><div class="media">{img("waste-residual.jpg","")}</div><figcaption><b>03</b> Үлдэгдэл</figcaption></figure>
+      <figure class="waste reveal"><div class="media">{img("waste-hazard.jpg","")}</div><figcaption><b>04</b> Аюултай</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:40px">Орон нутагт <em>үзүүлсэн</em> дэмжлэг</h2>
+    <div class="grid-3">
+      <div class="media ratio-photo round reveal">{img("news-elders.jpg","Ахмад настанд баярын дэмжлэг")}</div>
+      <div class="media ratio-photo round reveal">{img("news-scholarship.jpg","Тэтгэлэг авсан оюутнууд")}</div>
+      <div class="media ratio-photo round reveal">{img("news-trees.jpg","Мод тарих өдөр")}</div>
+      <div class="media ratio-photo round reveal">{img("g-cleanup.jpg","Хог цэвэрлэгээ")}</div>
+      <div class="media ratio-photo round reveal">{img("news-donation.jpg","Хандив")}</div>
+      <div class="media ratio-photo round reveal">{img("news-livestock.jpg","Малчдад тусламж")}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <div class="feature reveal">
+      <div class="media">{img("green.jpg", "Ногоон хөгжил")}</div>
+      <div class="feature-body">
+        <p class="eyebrow">Ногоон хөгжил</p>
+        <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Уур амьсгалын өөрчлөлтийг сааруулахад бодит хувь нэмэр оруулна</h2>
+        <a class="link-arrow" href="news.html" style="color:#fff">Холбогдох мэдээ {ARROW}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{cta_pair()}''')
+
+
+filters = '<button class="filter" type="button" data-cat="all" aria-pressed="true">Бүгд</button>' + "".join(
+    f'<button class="filter" type="button" data-cat="{k}" aria-pressed="false">{v}</button>' for k, v in CAT.items()
+)
+PAGES["news.html"] = ("Мэдээ, мэдээлэл – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК болон Цэций салхин цахилгаан станцын мэдээ, мэдээлэл.",
+f'''{page_hero("Мэдээ", "Мэдээ, <span style=\"color:#C8F31D\">мэдээлэл</span>")}
+<section class="section">
+  <div class="container">
+    <div class="filters" role="group" aria-label="Ангиллаар шүүх">{filters}</div>
+    <div class="grid-3">
+      {"".join(news_card(n) for n in NEWS)}
+    </div>
+  </div>
+</section>
+{cta_pair()}
+<section class="section section-white">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:40px">Зургийн <em>цомог</em></h2>
+    <div class="gallery">
+      <a class="media reveal" href="images/g-signing.jpg" target="_blank" rel="noopener">{img("g-signing.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-expo.jpg" target="_blank" rel="noopener">{img("g-expo.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-sports.jpg" target="_blank" rel="noopener">{img("g-sports.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-meeting.jpg" target="_blank" rel="noopener">{img("g-meeting.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/news-forum.jpg" target="_blank" rel="noopener">{img("news-forum.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/news-usaid.jpg" target="_blank" rel="noopener">{img("news-usaid.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-battery.jpg" target="_blank" rel="noopener">{img("g-battery.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-workers.jpg" target="_blank" rel="noopener">{img("g-workers.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/news-height.jpg" target="_blank" rel="noopener">{img("news-height.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-children.jpg" target="_blank" rel="noopener">{img("g-children.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-podium.jpg" target="_blank" rel="noopener">{img("g-podium.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-lecture.jpg" target="_blank" rel="noopener">{img("g-lecture.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-certs.jpg" target="_blank" rel="noopener">{img("g-certs.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-hall.jpg" target="_blank" rel="noopener">{img("g-hall.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-videocall.jpg" target="_blank" rel="noopener">{img("g-videocall.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a><a class="media reveal" href="images/g-group.jpg" target="_blank" rel="noopener">{img("g-group.jpg", "Клин Энержи Ази ХХК-ийн арга хэмжээ")}</a>
+    </div>
+  </div>
+</section>''')
+
+
+JOBS = [
+    ("Худалдан авалтын мэргэжилтэн", ["Улаанбаатар", "Бүтэн цаг"],
+     "Нийлүүлэгчдийг үнэ, чанар, найдвартай байдал, нийлүүлэлтийн хугацаагаар үнэлж сонгох, төсвийн хүрээнд захиалга бэлтгэх, гэрээ хэлэлцэх, нийлүүлэгчийн гүйцэтгэлийг хянах, бүртгэл хөтлөх. Санхүүгийн багт дэмжлэг үзүүлнэ.",
+     ["Бизнес удирдлага, нийлүүлэлтийн сүлжээ, санхүү эсвэл холбогдох чиглэлээр бакалавр", "Худалдан авалт, санхүү, нягтлан бодох чиглэлээр 2+ жилийн туршлага", "ERP систем, Excel ашиглах чадвар"]),
+    ("Ээлжийн техникч", ["Цэций салхин парк", "Ээлжийн ажил"],
+     "Станцын тоног төхөөрөмжийн хэвийн ажиллагааг хангах, үйл ажиллагааг хянах, гэмтэл илрүүлэх, засвар үйлчилгээ, урьдчилан сэргийлэх үзлэг хийх, ажлын бүртгэл, тайлан хөтлөх.",
+     ["Цахилгаан, механик эсвэл эрчим хүчний инженер мэргэжилтэй", "Тоног төхөөрөмжийн засвар, ашиглалтын мэдлэгтэй", "Ээлжээр ажиллах боломжтой; туршлагатай бол давуу тал"]),
+    ("Салхин турбин генераторын техникч", ["Цэций салхин парк", "Ээлжийн ажил"],
+     "Салхин турбин генераторын үйлчилгээний гэрээний дагуу засвар үйлчилгээ гүйцэтгэгчийн ажлыг хянах, холбогдох баримт бичиг, журам, техникийн судалгаа бэлтгэх, ашиглалт, засварыг хянах.",
+     ["Цахилгаан эсвэл механикийн инженер, бакалавраас дээш зэрэгтэй", "Эрчим хүчний салбарт 2+ жил ажилласан бол давуу тал", "Мэргэжлийн англи хэлтэй; хөдөөд ээлжээр ажиллах боломжтой"]),
+    ("Туслах ажилтан", ["Өмнөговь, Цогтцэций сум", "14/14 ээлж"],
+     "Кемпийн өдөр тутмын үйл ажиллагаа (гал тогоо, угаалга, индүүдэх)-нд туслах, ажлын байрны аюулгүй байдал, эрүүл ахуйн шаардлагыг мөрдөх.",
+     ["Цэвэрлэгээний ажлын туршлагатай", "Багаар ажиллах чадвартай, ажилсаг", "Эрүүл мэндийн даатгал, урамшуулалтай"]),
+]
+jobs_html = "".join(f'''<details class="job reveal">
+      <summary>
+        <div><h3 class="h3">{t}</h3><div class="job-tags">{"".join(f'<span class="tag">{x}</span>' for x in tags)}</div></div>
+        <span class="plus" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+      </summary>
+      <div class="job-body">
+        <div><h4>Гүйцэтгэх үүрэг</h4><p>{desc}</p></div>
+        <div><h4>Тавигдах шаардлага</h4><ul>{"".join(f"<li>{r}</li>" for r in reqs)}</ul></div>
+        <div style="grid-column:1/-1"><a class="btn btn-dark" href="mailto:info@cea.mn?subject={t}%20-%20%D0%B0%D0%B6%D0%B8%D0%BB%20%D0%B3%D0%B0%D1%80%D0%B0%D1%85">Анкет илгээх {ARROW}</a></div>
+      </div>
+    </details>''' for t, tags, desc, reqs in JOBS)
+
+PAGES["careers.html"] = ("Ажлын байр – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн нээлттэй ажлын байр.",
+f'''{page_hero("Ажлын байр", "Нээлттэй <span style=\"color:#C8F31D\">ажлын байр</span>", "Монголын сэргээгдэх эрчим хүчний салбарыг хамтдаа хөгжүүлье.")}
+<section class="section">
+  <div class="container grid-2" style="align-items:center">
+    <div class="stack reveal">
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Яагаад <em>бидэнтэй</em> ажиллах вэ?</h2>
+      <ul class="check-list">
+        <li>Эрүүл, хүндэтгэлтэй байгууллагын соёл</li>
+        <li>Мэргэжлийн, хүчирхэг баг</li>
+        <li>Суралцах, мэргэших боломж</li>
+        <li>Гүйцэтгэлд суурилсан цалин, карьерын өсөлт</li>
+        <li>Олон чиглэлээр хөгжих боломж</li>
+      </ul>
+    </div>
+    <div class="media ratio-photo round reveal">{img("g-team.jpg", "Клин Энержи Ази-ийн хамт олон")}</div>
+  </div>
+</section>
+<section class="section-tight" style="padding-top:0">
+  <div class="container stack">
+    <h2 class="h2 reveal" style="margin-bottom:24px">Нээлттэй <em>байр</em></h2>
+    {jobs_html}
+    <p class="form-note" style="margin-top:12px">Анкетаа <a href="mailto:info@cea.mn">info@cea.mn</a> хаягаар илгээнэ үү. Лавлах утас: (976) 7000-3183.</p>
+  </div>
+</section>''')
+
+
+PAGES["procurement.html"] = ("Худалдан авах ажиллагаа – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн худалдан авалтын зарчим, үе шат, нийлүүлэгчдэд зориулсан мэдээлэл.",
+f'''{page_hero("Худалдан авах ажиллагаа", "Шударга, ил тод <span style=\"color:#C8F31D\">худалдан авалт</span>", "Бараа, ажил, үйлчилгээ худалдан авахдаа шударга өрсөлдөөн, ил тод байдал, үр ашиг, чанарыг баталгаажуулж, дотоодын үйлдвэрлэгчдийг чадавхжуулахыг зорьдог.")}
+<section class="section">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:48px">Үндсэн <em>зарчим</em></h2>
+    <div class="grid-3">
+      <article class="card reveal"><h3 class="h3">Шударга өрсөлдөөн</h3><p>Нийлүүлэгч бүрт тэгш боломж олгоно.</p></article>
+      <article class="card reveal"><h3 class="h3">Ил тод байдал</h3><p>Үйл явц, шалгуур, шийдвэр ойлгомжтой байна.</p></article>
+      <article class="card reveal"><h3 class="h3">Үр ашиг, хэмнэлт</h3><p>Зөв бүтээгдэхүүнийг зөв үнээр, зөв цагт авна.</p></article>
+      <article class="card reveal"><h3 class="h3">Чанарын баталгаа</h3><p>Техникийн шаардлага, стандартыг мөрдөнө.</p></article>
+      <article class="card reveal"><h3 class="h3">Урт хугацааны түншлэл</h3><p>Итгэлцэлд суурилсан хамтын ажиллагааг эрхэмлэнэ.</p></article>
+    </div>
+  </div>
+</section>
+<section class="section section-white">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:48px">Худалдан авалтын <em>үе шат</em></h2>
+    <ol class="steps">
+      <li class="reveal">Хэрэгцээ тодорхойлох</li>
+      <li class="reveal">Техникийн даалгавар, тендерийн баримт бичиг боловсруулах</li>
+      <li class="reveal">Тендер эсвэл үнийн саналаар нийлүүлэгч сонгох</li>
+      <li class="reveal">Гэрээ байгуулж, гүйцэтгэлийг хянах</li>
+      <li class="reveal">Хүлээн авч, үнэлгээ хийх</li>
+    </ol>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="cta cta-lime reveal" style="align-items:flex-start">
+      <h2>Нийлүүлэгчээр бүртгүүлэх</h2>
+      <p>Шударга, ёс зүйтэй, байгаль орчинд ээлтэй, нийгмийн хариуцлагатай нийлүүлэгчидтэй хамтран ажиллахыг эрхэмлэдэг. Одоогоор зарлагдсан тендер байхгүй байна.</p>
+      <a class="btn btn-dark" href="contact.html?subject=supplier#contact-form">Бүртгүүлэх {ARROW}</a>
+    </div>
+  </div>
+</section>''')
+
+
+PAGES["partnership.html"] = ("Хамтран ажиллах – Клин Энержи Ази ХХК",
+"Оюутан, дадлагажигч, сурагчидтай хамтран ажиллах боломж.",
+f'''{page_hero("Хамтран ажиллах", "Ирээдүйг <span style=\"color:#C8F31D\">хамтдаа</span> бүтээе", "Бид залуу үеийн боловсрол, өсөлтийг дэмжиж, салбартаа чадварлаг мэргэжилтэн бэлтгэхэд хувь нэмрээ оруулахыг зорьдог.")}
+<section class="section">
+  <div class="container grid-3">
+    <article class="card reveal"><span class="num">01</span><h3 class="h3">Оюутнуудад</h3>
+      <ul class="check-list"><li>Дипломын ажил, судалгаанд бодит дата, ярилцлагаар дэмжих</li><li>Салбарын сэдэвчилсэн лекц, уулзалт</li><li>Мэргэжлийн чиг баримжаа, зөвлөгөө</li></ul></article>
+    <article class="card reveal"><span class="num">02</span><h3 class="h3">Дадлагажигчдад</h3>
+      <ul class="check-list"><li>Зун, улирлын дадлагын хөтөлбөр</li><li>Төсөлд суурилсан дадлага</li><li>Идэвхтэй дадлагажигчдыг ажилд урих боломж</li></ul></article>
+    <article class="card reveal"><span class="num">03</span><h3 class="h3">Сурагчдад</h3>
+      <ul class="check-list"><li>Ажлын байртай танилцах өдрүүд</li><li>Мэргэжлийн чиг баримжаа олгох сургалт</li><li>Сэргээгдэх эрчим хүч, байгаль орчны сэдэвт уралдаан, төсөл</li></ul></article>
+  </div>
+</section>
+<section class="section-tight" style="padding-top:0">
+  <div class="container grid-3">
+    <div class="media ratio-photo round reveal">{img("g-lecture.jpg","Сурагчдад зориулсан лекц")}</div>
+    <div class="media ratio-photo round reveal">{img("news-birds.jpg","Сурагчдын зургийн уралдааны бүтээл")}</div>
+    <div class="media ratio-photo round reveal">{img("news-training.jpg","Анхны тусламжийн сургалт")}</div>
+  </div>
+</section>
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <div class="cta cta-teal reveal">
+      <h2>Хамтран ажиллах хүсэлт илгээх</h2>
+      <p>Сургууль, байгууллага, оюутнууд бидэнтэй холбогдож болно.</p>
+      <a class="btn btn-white" href="contact.html?subject=partnership#contact-form">Хүсэлт илгээх {ARROW}</a>
+    </div>
+  </div>
+</section>''')
+
+
+PAGES["contact.html"] = ("Холбоо барих – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн хаяг, утас, и-мэйл.",
+f'''{page_hero("Холбоо барих", "Бидэнтэй <span style=\"color:#C8F31D\">холбогдох</span>", "Асуулт, санал хүсэлтээ илгээнэ үү. 24 цагийн дотор хариу өгнө.")}
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-card reveal">
+      <div class="contact-row"><span class="icon-dot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+        <div><strong>Хаяг</strong><p>Монгол Улс, Улаанбаатар 14251<br>Сүхбаатар дүүрэг, 1-р хороо, Сөүлийн гудамж 21<br>Найман зовхис барилга, 10-р давхар</p></div></div>
+      <div class="contact-row"><span class="icon-dot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+        <div><strong>Утас</strong><p><a href="tel:+97670003183">(976) 7000-3183</a></p></div></div>
+      <div class="contact-row"><span class="icon-dot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg></span>
+        <div><strong>И-мэйл</strong><p><a href="mailto:info@cea.mn">info@cea.mn</a></p></div></div>
+    </div>
+    <div id="feedback" class="card reveal" style="padding:40px">
+      <h2 class="h3" style="font-size:28px">Асуулт, санал хүсэлт</h2>
+      <form id="contact-form" class="form" data-mailto="info@cea.mn" novalidate>
+        <div class="field"><label for="f-name">Нэр</label><input id="f-name" name="name" data-label="Нэр" autocomplete="name"></div>
+        <div class="field"><label for="f-email">И-мэйл *</label><input id="f-email" name="email" type="email" data-label="И-мэйл" autocomplete="email" required></div>
+        <div class="field full"><label for="f-subject">Сэдэв *</label>
+          <select id="f-subject" name="subject" data-label="Сэдэв" required>
+            <option value="Ерөнхий асуулт">Ерөнхий асуулт</option>
+            <option value="Санал хүсэлт">Санал хүсэлт</option>
+            <option value="Нийлүүлэгчээр бүртгүүлэх">Нийлүүлэгчээр бүртгүүлэх</option>
+            <option value="Хамтран ажиллах">Хамтран ажиллах</option>
+            <option value="Ажлын байр">Ажлын байр</option>
+          </select></div>
+        <div class="field full"><label for="f-msg">Мессеж *</label><textarea id="f-msg" name="message" data-label="Мессеж" required></textarea></div>
+        <div class="full"><button class="btn btn-dark" type="submit">Илгээх {ARROW}</button></div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <iframe class="map" title="Найман зовхис барилгын байршил" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3318.2791788508625!2d106.9099572!3d47.9146739!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5d96924fa21861d7%3A0xeca5f38cd589b1fb!2sNaiman%20Zovkhis%20Building%2C%20Seoul%20street-21%2C%201st%20Khoroo%2C%20SBD%20-%201%20khoroo%2C%20Ulaanbaatar%2014251!5e1!3m2!1sen!2smn!4v1756108138581!5m2!1sen!2smn"></iframe>
+  </div>
+</section>
+<script>
+  (function(){{var m=location.search.match(/subject=(\\w+)/);if(!m)return;var map={{supplier:'Нийлүүлэгчээр бүртгүүлэх',partnership:'Хамтран ажиллах'}};var s=document.getElementById('f-subject');if(map[m[1]])s.value=map[m[1]];}})();
+</script>''')
+
+
+def build():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SRC / "assets", DIST / "assets")
+    (DIST / "images").mkdir(parents=True)
+    if (SRC / "images").exists():
+        for f in (SRC / "images").iterdir():
+            shutil.copy(f, DIST / "images" / f.name)
+    for fn, (title, desc, body) in PAGES.items():
+        (DIST / fn).write_text(page(fn, title, desc, body), encoding="utf-8")
+    print("built", len(PAGES), "pages ->", DIST)
+
+
+if __name__ == "__main__":
+    build()

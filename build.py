@@ -387,7 +387,7 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
   <div class="container">
     <div class="split-head">
       <h2 class="h2 reveal">Компанийн <em>танилцуулга</em></h2>
-      <p class="lead reveal">Цэций салхин паркийн 130 сая ам.долларын санхүүжилтийн 30 орчим хувийг хувьцаа эзэмшигчид, 70 орчим хувийг Европын сэргээн босголт, хөгжлийн банк (EBRD) болон Японы олон улсын хамтын ажиллагааны агентлаг (JICA)-ийн зээлээр бүрдүүлсэн. Барилгын ажлын үеэр 300 гаруй ажлын байр бий болгосон.</p>
+      <p class="lead reveal">Цэций салхин паркийн 130 сая ам.долларын санхүүжилтийн 30 орчим хувийг хувьцаа эзэмшигчид, 70 орчим хувийг Европын сэргээн босголт, хөгжлийн банк (EBRD) болон Японы олон улсын хамтын ажиллагааны агентлаг (JICA)-ийн зээлээр бүрдүүлсэн. Барилгын ажлын үеэр 300 гаруй ажлын байр бий болгосон. Энэ нь JICA-аас сэргээгдэх эрчим хүчний салбарт хувийн хэвшлийн төслийг санхүүжүүлсэн, мөн EBRD-тэй хамтран санхүүжүүлсэн анхны төсөл юм.</p>
     </div>
     <div class="stats light reveal">
       <div class="stat"><strong>$130 <small>сая</small></strong><span>Хөрөнгө оруулалт</span></div>
@@ -413,25 +413,31 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
   <div class="container grid-2">
     <div class="card reveal" style="padding:44px">
       <p class="eyebrow" style="color:#0E6B75">Алсын хараа</p>
-      <h3 class="h3" style="font-size:28px">Дэлхийд тэргүүлэх салхин цахилгаан станц болох</h3>
+      <h3 class="h3" style="font-size:28px">Дэлхийд тэргүүлэгч салхин станц болно</h3>
     </div>
     <div class="card reveal" style="padding:44px;background:#0B1F24;color:#fff">
       <p class="eyebrow" style="color:#C8F31D">Эрхэм зорилго</p>
-      <h3 class="h3" style="font-size:28px">Монголын салхиар үнэ цэн бүтээх</h3>
+      <h3 class="h3" style="font-size:28px">Монголын салхиар баялаг бүтээнэ</h3>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:40px">Үнэт <em>зүйлс</em></h2>
+    <div class="grid-4">
+      <article class="card reveal"><span class="num">01</span><h3 class="h3">Аюулгүй ажиллагаа</h3><p>Бид үйл ажиллагаандаа аюулгүй байдлыг нэн тэргүүнд бүрэн хангаж, болзошгүй осол зөрчлөөс урьдчилан сэргийлж ажиллана.</p></article>
+      <article class="card reveal"><span class="num">02</span><h3 class="h3">Мэдлэг чадавх</h3><p>Бид тасралтгүй суралцаж, шинэ техник, технологийг нэвтрүүлж идэвх санаачилгатай, мэргэжлийн өндөр түвшинд ажиллана.</p></article>
+      <article class="card reveal"><span class="num">03</span><h3 class="h3">Хамтын зүтгэл</h3><p>Бид багаар ажиллаж, мэдлэг чадвар, арга туршлагаа хуваалцаж, амжилтын төлөө хамтдаа зүтгэнэ.</p></article>
+      <article class="card reveal"><span class="num">04</span><h3 class="h3">Ёс зүй</h3><p>Бид Монгол Улсын хууль тогтоомж, салбарын болон компанийн дүрэм журмыг өдөр тутамдаа мөрдлөг болгон үнэнч шударга, өндөр ёс зүйтэй ажиллана.</p></article>
     </div>
   </div>
 </section>
 
 <section class="section section-dark">
   <div class="container">
-    <h2 class="h2 reveal" style="margin-bottom:64px">Бидний <em>замнал</em></h2>
-    <div class="timeline reveal">
-      <div class="tl-item"><strong>2008</strong><p>Салхины нөөцийн судалгаа эхэлсэн</p></div>
-      <div class="tl-item"><strong>2012</strong><p>Компани байгуулагдсан</p></div>
-      <div class="tl-item"><strong>2016</strong><p>Станцын барилгын ажил эхэлсэн</p></div>
-      <div class="tl-item"><strong>2017</strong><p>Сүлжээнд холбогдож, арилжааны ашиглалтад орсон</p></div>
-      <div class="tl-item"><strong>2024</strong><p>ISO 9001, 14001, 45001 нэгдсэн гэрчилгээ авсан</p></div>
-    </div>
+    <h2 class="h2 reveal" style="margin-bottom:56px">Түүхэн <em>замнал</em></h2>
+    <ol class="vtl"><li class="reveal"><div class="vtl-year">2008<small>10-р сар</small></div><p>Салхины нөөцийн судалгааг эхлүүлэв.</p></li><li class="reveal"><div class="vtl-year">2012<small>11-р сар</small></div><p>“Клин Энержи Ази” ХХК-г үүсгэн байгуулав.</p></li><li class="reveal"><div class="vtl-year">2014</div><p>Эрчим хүчний барилга байгууламж барих тусгай зөвшөөрөл авав.</p></li><li class="reveal"><div class="vtl-year">2015</div><p>Техник эдийн засгийн үндэслэл болон байгаль орчны нарийвчилсан үнэлгээг боловсруулж батлуулав.</p></li><li class="reveal"><div class="vtl-year">2016<small>9-р сар</small></div><p>Барилга угсралтын ажил эхэлж, санхүүгийн хаалт хийв.</p></li><li class="reveal"><div class="vtl-year">2017</div><p>Эрчим хүчний нэгдсэн сүлжээнд холбогдож, арилжааны үйл ажиллагаа эхэлсэн. Цахилгаан үйлдвэрлэх тусгай зөвшөөрөл авав.</p></li><li class="reveal"><div class="vtl-year">2021</div><p>Төвийн бүсийн нэгдсэн сүлжээнд 500 сая кВт·цаг эрчим хүч нийлүүлэв.</p></li><li class="reveal"><div class="vtl-year">2022</div><p>Цахилгаан үйлдвэрлэх тусгай зөвшөөрлөө сунгав.</p></li><li class="reveal"><div class="vtl-year">2023<small>12-р сар</small></div><p>Төвийн бүсийн нэгдсэн сүлжээнд 1 тэрбум кВт·цаг эрчим хүч нийлүүлэв. 2023 оны 12-р сарын 31-ний байдлаар 508,404 хүн-цаг аюул осолгүй ажилласан.</p></li><li class="reveal"><div class="vtl-year">2024<small>1-р сар</small></div><p>Нэгдсэн менежментийн тогтолцоо (ISO 9001:2015, ISO 45001:2018, ISO 14001:2015)-г нэвтрүүлж, олон улсын итгэмжлэлтэй баталгаажилтын гэрчилгээ гардан авав.</p></li></ol>
   </div>
 </section>
 
@@ -444,7 +450,8 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
 
 <section class="section">
   <div class="container">
-    <h2 class="h2 reveal" style="margin-bottom:48px">Шагнал, <em>өргөмжлөл</em></h2>
+    <h2 class="h2 reveal" style="margin-bottom:48px">Бидний <em>амжилт</em></h2>
+    <ul class="ach-list"><li class="reveal"><span class="ach-year">2017</span><div><h3>Эрчим хүчний салбарын 2017 оны шилдэг бүтээн байгуулалтын ажил</h3><ul><li>Оны шилдэг байгаль орчинд ээлтэй төсөл</li><li>Оны шилдэг бие даасан эрчим хүч үйлдвэрлэгч</li><li>Оны шинэ шилдэг технологийн шагнал</li></ul></div></li><li class="reveal"><span class="ach-year">2017</span><div><h3>“Байгальд ээлтэй ногоон технологи нэвтрүүлэгч”-ийн шагнал</h3></div></li><li class="reveal"><span class="ach-year">2017</span><div><h3>Ази, Номхон далайн бүсийн салхин эрчим хүчний шилдэг хэлцэл</h3></div></li><li class="reveal"><span class="ach-year">2017</span><div><h3>Өмнөговь аймгийн “9 алдар” шалгаруулалтын шилдэг бүтээн байгуулалтын шагнал</h3></div></li><li class="reveal"><span class="ach-year">2018</span><div><h3>Asian Power Awards 2018</h3></div></li><li class="reveal"><span class="ach-year">2019</span><div><h3>“Energy Globe National Award 2019”-ийн үндэсний ялагч</h3></div></li><li class="reveal"><span class="ach-year">2022</span><div><h3>Нийгмийн даатгалын шимтгэл төлөгч шилдэг ажил олгогч</h3></div></li><li class="reveal"><span class="ach-year">2024</span><div><h3>“Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага”-ын тэргүүн байр</h3><ul><li>Гэр бүл, Хөдөлмөр, Нийгмийн хамгааллын яам, Хөдөлмөрийн аюулгүй байдал, эрүүл мэндийн төвөөс жил бүр улсын хэмжээнд шалгаруулдаг шагнал, 2024 оны 12-р сар</li></ul></div></li></ul>
     <div class="awards">
       <figure class="award reveal">{img("award-apa2017.png","Asian Power Awards 2017")}<figcaption>Asian Power Awards 2017</figcaption></figure>
       <figure class="award reveal">{img("award-apa2018.png","Asian Power Awards 2018")}<figcaption>Asian Power Awards 2018</figcaption></figure>
@@ -452,7 +459,7 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
       <figure class="award reveal">{img("award-energyglobe.png","Energy Globe National Award 2019")}<figcaption>Energy Globe National Award 2019 — Цэций салхин парк</figcaption></figure>
     </div>
     <div class="grid-2" style="margin-top:24px">
-      <figure class="photo-cap reveal"><div class="media ratio-photo round">{img("news-safety-award.jpg","Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага-2023 шагнал")}</div><figcaption>“Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага-2023” — Нэгдүгээр байр</figcaption></figure>
+      <figure class="photo-cap reveal"><div class="media ratio-photo round">{img("news-safety-award.jpg","Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага-2023 шагнал")}</div><figcaption>“Эрүүл, аюулгүй ажлын байрыг эрхэмлэгч байгууллага” — тэргүүн байр, 2024.12</figcaption></figure>
       <figure class="photo-cap reveal"><div class="media ratio-photo round">{img("news-award-ceremony.jpg","Шагнал гардуулах ёслол")}</div><figcaption>Шагнал гардуулах ёслол</figcaption></figure>
     </div>
   </div>
@@ -747,7 +754,7 @@ jobs_html = "".join(f'''<details class="job reveal">
       <div class="job-body">
         <div><h4>Гүйцэтгэх үүрэг</h4><p>{desc}</p></div>
         <div><h4>Тавигдах шаардлага</h4><ul>{"".join(f"<li>{r}</li>" for r in reqs)}</ul></div>
-        <div style="grid-column:1/-1"><a class="btn btn-dark" href="mailto:info@cea.mn?subject={t}%20-%20%D0%B0%D0%B6%D0%B8%D0%BB%20%D0%B3%D0%B0%D1%80%D0%B0%D1%85">Анкет илгээх {ARROW}</a></div>
+        <div style="grid-column:1/-1"><a class="btn btn-dark" href="#apply" data-apply="{t}">Анкет бөглөх {ARROW}</a></div>
       </div>
     </details>''' for t, tags, desc, reqs in JOBS)
 
@@ -774,6 +781,48 @@ f'''{page_hero("Ажлын байр", "Нээлттэй <span style=\"color:#C8F
     <h2 class="h2 reveal" style="margin-bottom:24px">Нээлттэй <em>байр</em></h2>
     {jobs_html}
     <p class="form-note" style="margin-top:12px">Анкетаа <a href="mailto:info@cea.mn">info@cea.mn</a> хаягаар илгээнэ үү. Лавлах утас: (976) 7000-3183.</p>
+  </div>
+</section>
+<section class="section section-white" id="apply">
+  <div class="container grid-2" style="align-items:start">
+    <div class="stack reveal">
+      <p class="eyebrow" style="color:#0E6B75">Анкет</p>
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Ажилд орох <em>анкет</em> бөглөх</h2>
+      <p class="lead">Сонирхсон ажлын байраа сонгож, мэдээллээ бөглөнө үү. Илгээх товч дарахад таны и-мэйл програм бөглөсөн мэдээлэлтэй нээгдэнэ.</p>
+      <ul class="check-list">
+        <li>CV болон дипломын хуулбараа нээгдсэн и-мэйлд хавсаргана уу</li>
+        <li>Лавлах утас: <a href="tel:+97670003183">(976) 7000-3183</a></li>
+      </ul>
+    </div>
+    <form id="apply-form" class="card form reveal" style="padding:40px" data-mailto="info@cea.mn" novalidate>
+      <div class="field full"><label for="a-pos">Ажлын байр *</label>
+        <select id="a-pos" name="subject" data-label="Ажлын байр" required>
+          <option value="">— Сонгох —</option>
+          {''.join(f'<option value="Ажлын анкет: {t}">{t}</option>' for t, _, _, _ in JOBS)}
+          <option value="Ажлын анкет: Нээлттэй анкет">Бусад / нээлттэй анкет</option>
+        </select></div>
+      <div class="field"><label for="a-last">Овог *</label><input id="a-last" name="lastname" data-label="Овог" autocomplete="family-name" required></div>
+      <div class="field"><label for="a-first">Нэр *</label><input id="a-first" name="firstname" data-label="Нэр" autocomplete="given-name" required></div>
+      <div class="field"><label for="a-phone">Утас *</label><input id="a-phone" name="phone" type="tel" data-label="Утас" autocomplete="tel" required></div>
+      <div class="field"><label for="a-email">И-мэйл *</label><input id="a-email" name="email" type="email" data-label="И-мэйл" autocomplete="email" required></div>
+      <div class="field"><label for="a-edu">Боловсрол, мэргэжил *</label><input id="a-edu" name="education" data-label="Боловсрол, мэргэжил" placeholder="Жишээ: ШУТИС, цахилгааны инженер" required></div>
+      <div class="field"><label for="a-exp">Ажлын туршлага</label>
+        <select id="a-exp" name="experience" data-label="Ажлын туршлага">
+          <option value="">— Сонгох —</option><option>Туршлагагүй</option><option>1 жил хүртэл</option><option>1–3 жил</option><option>3–5 жил</option><option>5-аас дээш жил</option>
+        </select></div>
+      <div class="field"><label for="a-shift">Ээлжээр/хөдөө ажиллах боломж</label>
+        <select id="a-shift" name="shift" data-label="Ээлжээр/хөдөө ажиллах боломж">
+          <option value="">— Сонгох —</option><option>Тийм</option><option>Үгүй</option>
+        </select></div>
+      <div class="field"><label for="a-eng">Англи хэлний түвшин</label>
+        <select id="a-eng" name="english" data-label="Англи хэлний түвшин">
+          <option value="">— Сонгох —</option><option>Анхан</option><option>Дунд</option><option>Ахисан</option><option>Чөлөөтэй</option>
+        </select></div>
+      <div class="field full"><label for="a-msg">Өөрийн тухай товч</label><textarea id="a-msg" name="message" data-label="Өөрийн тухай" placeholder="Сүүлийн ажлын газар, гол ур чадвар, яагаад энэ ажлыг сонирхож буй вэ"></textarea></div>
+      <label class="consent full"><input type="checkbox" name="consent" value="Зөвшөөрсөн" data-label="Хувийн мэдээлэл боловсруулах" required> Миний мэдээллийг зөвхөн ажилд авах шалгаруулалтад ашиглахыг зөвшөөрч байна *</label>
+      <div class="full"><button class="btn btn-dark" type="submit">Анкет илгээх {ARROW}</button></div>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>''')
 

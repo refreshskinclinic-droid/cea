@@ -93,8 +93,16 @@
       window.location.href = href;
       if (status) {
         status.className = 'form-status ok';
-        status.textContent = 'Таны и-мэйл програм нээгдэнэ. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.';
+        status.textContent = form.id === 'apply-form' ? 'Таны и-мэйл програм анкеттай нээгдлээ. CV-гээ хавсаргаад илгээнэ үү. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.' : 'Таны и-мэйл програм нээгдэнэ. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.';
       }
+    });
+  });
+
+  // Job "apply" buttons preselect the position
+  document.querySelectorAll('[data-apply]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var sel = document.getElementById('a-pos');
+      if (sel) sel.value = 'Ажлын анкет: ' + a.getAttribute('data-apply');
     });
   });
 

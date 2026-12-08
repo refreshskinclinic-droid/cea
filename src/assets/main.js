@@ -20,6 +20,21 @@
     });
   }
 
+  // Submenu toggles
+  document.querySelectorAll('.sub-toggle').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var g = b.closest('.nav-group');
+      var open = g.classList.toggle('open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.nav-group')) document.querySelectorAll('.nav-group.open').forEach(function (g) {
+      if (window.innerWidth > 1560) { g.classList.remove('open'); g.querySelector('.sub-toggle').setAttribute('aria-expanded', 'false'); }
+    });
+  });
+
   // Hide images that fail to load, so the brand-colour background shows instead
   document.querySelectorAll('img[data-fallback]').forEach(function (img) {
     function hide() { img.style.display = 'none'; }

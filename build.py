@@ -17,6 +17,8 @@ NAV = [
     ("contact.html", "Холбоо барих"),
 ]
 
+SUBNAV = {"about.html": [("structure.html", "Бүтэц, хаяг"), ("iso.html", "ISO стандарт")]}
+
 ARROW = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>'
 
 TURBINES = '''<svg aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice">
@@ -38,10 +40,19 @@ def img(src, alt, cls=""):
 
 
 def header(active):
-    links = "\n".join(
-        f'<a href="{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>'
-        for href, label in NAV[1:]
-    )
+    def a(href, label, cls=""):
+        cur = ' aria-current="page"' if href == active else ""
+        return f'<a href="{href}"{cur}{cls}>{label}</a>'
+    parts = []
+    for href, label in NAV[1:]:
+        if href in SUBNAV:
+            group = [href] + [h for h, _ in SUBNAV[href]]
+            on = " is-active" if active in group else ""
+            sub = "".join(a(h, l, ' class="sub"') for h, l in SUBNAV[href])
+            parts.append(f'<div class="nav-group{on}">{a(href, label)}<button class="sub-toggle" type="button" aria-expanded="false" aria-label="{label} дэд цэс"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="submenu">{a(href, "Компанийн танилцуулга", ' class="sub"')}{sub}</div></div>')
+        else:
+            parts.append(a(href, label))
+    links = "\n".join(parts)
     return f'''<a class="skip" href="#main">Үндсэн агуулга руу шилжих</a>
 <header class="site-header">
   <div class="container header-inner">
@@ -425,15 +436,9 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
 </section>
 
 <section class="section section-white">
-  <div class="container">
-    <div class="split-head">
-      <h2 class="h2 reveal">Байгууллагын <em>бүтэц</em></h2>
-      <p class="lead reveal">Төв оффис: Улаанбаатар хот, Сөүлийн гудамж 21, Найман Зовхис байр, 10 давхар.</p>
-    </div>
-    <div class="grid-2" style="align-items:start">
-      <a class="media round reveal org" href="images/org-chart.jpg" target="_blank" rel="noopener">{img("org-chart.jpg","Клин Энержи Ази ХХК-ийн бүтэц")}</a>
-      <div class="media ratio-photo round reveal">{img("office.jpg","Найман Зовхис байр, Улаанбаатар")}</div>
-    </div>
+  <div class="container grid-2">
+    <a class="link-card reveal" href="structure.html"><div class="media">{img("office.jpg","Найман Зовхис байр")}</div><div class="lc-body"><p class="eyebrow">Бидний тухай</p><h3 class="h3">Бүтэц, хаяг</h3><p>Байгууллагын бүтэц, алба хэлтсүүд, төв оффис болон станцын байршил.</p><span class="link-arrow">Дэлгэрэнгүй {ARROW}</span></div></a>
+    <a class="link-card reveal" href="iso.html"><div class="media">{img("iso4.jpg","Нэгдсэн менежментийн тогтолцооны гэрчилгээ")}</div><div class="lc-body"><p class="eyebrow">Бидний тухай</p><h3 class="h3">ISO стандарт</h3><p>ISO 9001, ISO 14001, ISO 45001 болон нэгдсэн менежментийн тогтолцооны гэрчилгээнүүд.</p><span class="link-arrow">Дэлгэрэнгүй {ARROW}</span></div></a>
   </div>
 </section>
 
@@ -581,6 +586,7 @@ f'''{page_hero("Тогтвортой хөгжил", "Цэвэр эрчим хү�
     <div class="grid-4" style="margin-top:24px">
       {"".join(f'<a class="cert reveal" href="images/iso{i}.jpg" target="_blank" rel="noopener">{img(f"iso{i}.jpg", t)}<span>{t}</span></a>' for i, t in [(3,"ISO 9001:2015"),(1,"ISO 14001:2015"),(2,"ISO 45001:2018"),(4,"Нэгдсэн менежментийн тогтолцоо")])}
     </div>
+    <a class="link-arrow reveal" href="iso.html" style="margin-top:24px;display:inline-flex">ISO гэрчилгээний дэлгэрэнгүй {ARROW}</a>
   </div>
 </section>
 
@@ -883,6 +889,184 @@ f'''{page_hero("Холбоо барих", "Бидэнтэй <span style=\"color:
 <script>
   (function(){{var m=location.search.match(/subject=(\\w+)/);if(!m)return;var map={{supplier:'Нийлүүлэгчээр бүртгүүлэх',partnership:'Хамтран ажиллах'}};var s=document.getElementById('f-subject');if(map[m[1]])s.value=map[m[1]];}})();
 </script>''')
+
+
+PAGES["structure.html"] = ("Бүтэц, хаяг – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн байгууллагын бүтэц, алба хэлтсүүд, төв оффис болон Цэций салхин цахилгаан станцын байршил.",
+f'''{page_hero("Бидний тухай", "Бүтэц, <span style=\"color:#C8F31D\">хаяг</span>", "Байгууллагын удирдлага, алба хэлтсүүдийн бүтэц болон бидэнтэй уулзах хаяг.")}
+
+<section class="section">
+  <div class="container">
+    <div class="split-head">
+      <h2 class="h2 reveal">Байгууллагын <em>бүтэц</em></h2>
+      <p class="lead reveal">Хувьцаа эзэмшигчдийн хурал, Төлөөлөн удирдах зөвлөлийн удирдлага дор Гүйцэтгэх захирал үйл ажиллагааг удирдаж, ерөнхий инженер, захиргаа удирдлагын газар, санхүүгийн чиглэлээр зохион байгуулагддаг.</p>
+    </div>
+    <div class="orgchart reveal" role="img" aria-label="Клин Энержи Ази ХХК-ийн байгууллагын бүтцийн схем">
+  <div class="oc-top">
+    <div class="oc-box oc-gov">Хувьцаа эзэмшигчдийн хурал</div>
+    <div class="oc-line"></div>
+    <div class="oc-board"><div class="oc-box oc-gov">Төлөөлөн удирдах зөвлөл</div><div class="oc-box oc-side">ТУЗ-ийн нарийн бичгийн дарга</div></div>
+    <div class="oc-line"></div>
+    <div class="oc-box oc-ceo">Гүйцэтгэх захирал <span>(1)</span></div>
+    <div class="oc-line"></div>
+  </div>
+  <div class="oc-branches">
+    <div class="oc-branch">
+      <div class="oc-box oc-head">Ерөнхий инженер <span>(1)</span></div>
+      <div class="oc-units">
+        <div class="oc-unit"><h4>Үйлдвэрлэлийн алба <b>19</b></h4><ul><li>Үйлдвэрлэлийн менежер (1)</li><li>Ээлжийн инженер (5)</li><li>Ээлжийн техникч (10)</li><li>Реле хамгаалалт, автоматжуулалтын инженер (2)</li><li>Техникийн тооцоо, судалгааны мэргэжилтэн (1)</li></ul></div>
+        <div class="oc-unit"><h4>Засвар үйлчилгээний хэлтэс <b>7</b></h4><ul><li>Засвар, үйлчилгээний менежер (1)</li><li>Засварын ахлах инженер, төлөвлөгч (1)</li><li>СКАДА инженер (2)</li><li>Шуурхай ажиллагаа, засварын инженер (2)</li><li>СТГ-ын техникч (1)</li></ul></div>
+        <div class="oc-unit"><h4>БОХАБЭА, техникийн хяналтын хэлтэс <b>3</b></h4><ul><li>БОХАБЭА-н менежер (1)</li><li>ХАБЭА-н мэргэжилтэн (2)</li></ul></div>
+      </div>
+    </div>
+    <div class="oc-branch">
+      <div class="oc-box oc-head">Захиргаа, удирдлагын газар — Захирал <span>(1)</span></div>
+      <div class="oc-units">
+        <div class="oc-unit"><h4>Захиргааны хэлтэс <b>2</b></h4><ul><li>Захиргааны мэргэжилтэн (1)</li><li>Хянан нийцүүлэлт, хүний нөөцийн мэргэжилтэн (1)</li></ul></div>
+        <div class="oc-unit"><h4>Хангамж, үйлчилгээний хэлтэс <b>13</b></h4><ul><li>Хангамж, үйлчилгээний менежер (1)</li><li>Аж ахуйн мэргэжилтэн (2)</li><li>Жолооч (2)</li><li>Туслах ажилтан (2)</li><li>Тогооч (2)</li><li>Үйлчлэгч (4)</li></ul></div>
+      </div>
+    </div>
+    <div class="oc-branch oc-narrow">
+      <div class="oc-box oc-head">Санхүүгийн менежер <span>(1)</span></div>
+      <div class="oc-units">
+        <div class="oc-unit"><h4>Санхүүгийн хэлтэс <b>3</b></h4><ul><li>Нягтлан бодогч (1)</li><li>Худалдан авалтын мэргэжилтэн (1)</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+    <p class="form-note" style="margin-top:16px">Хаалтанд орон тооны тоог заасан. <a href="images/org-chart.jpg" target="_blank" rel="noopener">Бүтцийн схемийг зургаар үзэх</a></p>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <h2 class="h2 reveal" style="margin-bottom:40px">Бидний <em>хаяг</em></h2>
+    <div class="grid-2" style="align-items:stretch">
+      <div class="addr-card reveal">
+        <div class="media ratio-wide">{img("office.jpg","Найман Зовхис байр, Улаанбаатар")}</div>
+        <div class="addr-body">
+          <p class="eyebrow" style="color:#0E6B75">Төв оффис</p>
+          <h3 class="h3">Улаанбаатар хот</h3>
+          <p>Сүхбаатар дүүрэг, 1-р хороо, Сөүлийн гудамж 21<br>Найман зовхис барилга, 10-р давхар<br>Улаанбаатар 14251</p>
+          <p>Утас: <a href="tel:+97670003183">(976) 7000-3183</a><br>И-мэйл: <a href="mailto:info@cea.mn">info@cea.mn</a></p>
+          <a class="link-arrow" href="contact.html">Газрын зураг, холбоо барих {ARROW}</a>
+        </div>
+      </div>
+      <div class="addr-card reveal">
+        <div class="media ratio-wide">{img("turbines-desert.jpg","Цэций салхин цахилгаан станц")}</div>
+        <div class="addr-body">
+          <p class="eyebrow" style="color:#0E6B75">Цахилгаан станц</p>
+          <h3 class="h3">Цэций салхин цахилгаан станц</h3>
+          <p>Өмнөговь аймаг, Цогтцэций сум<br>Сумын төвөөс өмнө зүгт 22 км<br>Улаанбаатар хотоос өмнө зүгт 542 км</p>
+          <a class="link-arrow" href="station.html">Станцын тухай {ARROW}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{cta_pair()}''')
+
+
+PAGES["iso.html"] = ("ISO стандарт – Клин Энержи Ази ХХК",
+"Клин Энержи Ази ХХК-ийн ISO 9001:2015, ISO 14001:2015, ISO 45001:2018 болон нэгдсэн менежментийн тогтолцооны гэрчилгээ.",
+f'''{page_hero("Бидний тухай", "ISO <span style=\"color:#C8F31D\">стандарт</span>", "Бид чанар, байгаль орчин, хөдөлмөрийн эрүүл мэнд ба аюулгүй байдлын олон улсын стандартын нэгдсэн менежментийн тогтолцоог нэвтрүүлж, гэрчилгээжсэн.")}
+
+<section class="section">
+  <div class="container">
+    <div class="stats light reveal">
+      <div class="stat"><strong>3</strong><span>Олон улсын стандарт</span></div>
+      <div class="stat"><strong>2024</strong><span>Анх гэрчилгээжсэн он</span></div>
+      <div class="stat"><strong>2027</strong><span>Дахин баталгаажуулалт</span></div>
+    </div>
+    <div class="iso-list">
+      <article class="iso-card reveal">
+        <a class="iso-img" href="images/iso4.jpg" target="_blank" rel="noopener">{img("iso4.jpg", "Нэгдсэн менежментийн тогтолцоо гэрчилгээ")}</a>
+        <div class="iso-body">
+          <h3 class="h3">Нэгдсэн менежментийн тогтолцоо</h3>
+          <p class="iso-sub">Integrated Management System</p>
+          <p>ISO 9001, ISO 14001, ISO 45001 стандартуудыг нэгтгэсэн</p>
+          <dl>
+            <dt>Гэрчилгээний дугаар</dt><dd>240109107601</dd>
+            <dt>Анх олгосон</dt><dd>2024.01.09</dd>
+            <dt>Хүчинтэй хугацаа</dt><dd>2027.01.08 хүртэл</dd>
+            <dt>Хамрах хүрээ</dt><dd>Цахилгаан эрчим хүч үйлдвэрлэх, дамжуулах</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="iso-card reveal">
+        <a class="iso-img" href="images/iso3.jpg" target="_blank" rel="noopener">{img("iso3.jpg", "ISO 9001:2015 гэрчилгээ")}</a>
+        <div class="iso-body">
+          <h3 class="h3">ISO 9001:2015</h3>
+          <p class="iso-sub">Чанарын менежментийн тогтолцоо</p>
+          <p>Үйлчилгээ, үйл ажиллагааны чанарыг тогтвортой хангах</p>
+          <dl>
+            <dt>Гэрчилгээний дугаар</dt><dd>240109017601</dd>
+            <dt>Анх олгосон</dt><dd>2024.01.09</dd>
+            <dt>Хүчинтэй хугацаа</dt><dd>2027.01.08 хүртэл</dd>
+            <dt>Хамрах хүрээ</dt><dd>Цахилгаан эрчим хүч үйлдвэрлэх, дамжуулах</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="iso-card reveal">
+        <a class="iso-img" href="images/iso1.jpg" target="_blank" rel="noopener">{img("iso1.jpg", "ISO 14001:2015 гэрчилгээ")}</a>
+        <div class="iso-body">
+          <h3 class="h3">ISO 14001:2015</h3>
+          <p class="iso-sub">Байгаль орчны менежментийн тогтолцоо</p>
+          <p>Байгаль орчинд үзүүлэх сөрөг нөлөөллийг бууруулах</p>
+          <dl>
+            <dt>Гэрчилгээний дугаар</dt><dd>240109027601</dd>
+            <dt>Анх олгосон</dt><dd>2024.01.09</dd>
+            <dt>Хүчинтэй хугацаа</dt><dd>2027.01.08 хүртэл</dd>
+            <dt>Хамрах хүрээ</dt><dd>Цахилгаан эрчим хүч үйлдвэрлэх, дамжуулах</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="iso-card reveal">
+        <a class="iso-img" href="images/iso2.jpg" target="_blank" rel="noopener">{img("iso2.jpg", "ISO 45001:2018 гэрчилгээ")}</a>
+        <div class="iso-body">
+          <h3 class="h3">ISO 45001:2018</h3>
+          <p class="iso-sub">Хөдөлмөрийн эрүүл мэнд, аюулгүй байдлын менежментийн тогтолцоо</p>
+          <p>Ажилтан бүрийн амь нас, эрүүл мэндийг хамгаалах</p>
+          <dl>
+            <dt>Гэрчилгээний дугаар</dt><dd>240109037601</dd>
+            <dt>Анх олгосон</dt><dd>2024.01.09</dd>
+            <dt>Хүчинтэй хугацаа</dt><dd>2027.01.08 хүртэл</dd>
+            <dt>Хамрах хүрээ</dt><dd>Цахилгаан эрчим хүч үйлдвэрлэх, дамжуулах</dd>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container grid-2" style="align-items:center">
+    <div class="stack reveal">
+      <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Гэрчилгээ <em>олгосон</em> байгууллага</h2>
+      <p class="lead">Гэрчилгээг TNV Certification Pvt. Ltd олгосон бөгөөд тус байгууллага нь United Accreditation Foundation (UAF)-аар магадлан итгэмжлэгдсэн, IAF-ын олон талт хүлээн зөвшөөрөлтийн гишүүн.</p>
+    </div>
+    <div class="card reveal" style="padding:36px">
+      <h3 class="h3">Хяналтын аудит</h3>
+      <ul class="check-list">
+        <li>1-р хяналтын аудит: 2024.12.09</li>
+        <li>2-р хяналтын аудит: 2025.12.09</li>
+        <li>Дахин гэрчилгээжүүлэлт: 2027.01.08</li>
+      </ul>
+      <p class="form-note" style="margin-top:16px">Гэрчилгээний хүчинтэй эсэхийг <a href="https://www.isoindia.org" target="_blank" rel="noopener">isoindia.org</a>, <a href="https://www.iafcertsearch.org" target="_blank" rel="noopener">iafcertsearch.org</a> сайтаас шалгах боломжтой.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta cta-teal reveal">
+      <h2>Нэгдсэн менежментийн тогтолцооны бодлого</h2>
+      <p>Бодлогын 4 зорилт, түлхүүр үгсийг Тогтвортой хөгжил хуудаснаас үзнэ үү.</p>
+      <a class="btn btn-white" href="sustainability.html#policy">Бодлого үзэх {ARROW}</a>
+    </div>
+  </div>
+</section>''')
 
 
 def build():

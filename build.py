@@ -388,7 +388,7 @@ f'''{page_hero("Бидний тухай", "Монголын салхиар <span
 
 <section class="section section-white">
   <div class="container grid-2" style="align-items:center">
-    <div class="media ratio-photo round reveal">{img("ceo.jpg", "Гүйцэтгэх захирал Д.Ганхуяг")}</div>
+    <div class="media ratio-portrait round reveal">{img("ceo.jpg", "Гүйцэтгэх захирал Д.Ганхуяг")}</div>
     <div class="stack reveal">
       <p class="eyebrow" style="color:#0E6B75">Гүйцэтгэх захирлын мэндчилгээ</p>
       <h2 class="h2" style="font-size:clamp(28px,3vw,40px)">Говийн бүсийн анхны салхин цахилгаан станц</h2>

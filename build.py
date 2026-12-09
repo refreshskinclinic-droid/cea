@@ -420,7 +420,7 @@ f'''<section class="hero" data-slider>
       <div class="reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap"><h2 class="h2">Шинэ <em>мэдээ</em></h2><a class="btn btn-dark" href="news.html">Бүх мэдээ {ARROW}</a></div>
     </div>
     <div class="grid-3">
-      {"".join(news_card(n) for n in NEWS[:3])}
+      <!--NEWS_MN_HOME-->
     </div>
   </div>
 </section>
@@ -796,9 +796,9 @@ PAGES["news.html"] = ("Мэдээ, мэдээлэл – Клин Энержи А
 f'''{page_hero("Мэдээ", "Мэдээ, <span style=\"color:#C8F31D\">мэдээлэл</span>")}
 <section class="section">
   <div class="container">
-    <div class="filters" role="group" aria-label="Ангиллаар шүүх">{filters}</div>
-    <div class="grid-3">
-      {"".join(news_card(n) for n in NEWS)}
+    <div class="filters" role="group" aria-label="Ангиллаар шүүх"><!--NEWS_MN_FILTERS--></div>
+    <div class="articles">
+      <!--NEWS_MN_ARTICLES-->
     </div>
   </div>
 </section>
@@ -1222,7 +1222,13 @@ def build():
         html = re.sub(r'(https://cea\.mn/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
         return html
 
+    from news_mn import articles_mn, card_mn, CAT_MN
+    mn_filters = '<button class="filter" type="button" data-cat="all" aria-pressed="true">Бүгд</button>' + "".join(
+        f'<button class="filter" type="button" data-cat="{k}" aria-pressed="false">{v}</button>' for k, v in CAT_MN.items())
     for fn, (title, desc, body) in PAGES.items():
+        body = (body.replace("<!--NEWS_MN_HOME-->", "".join(card_mn(i) for i in (6, 7, 22)))
+                    .replace("<!--NEWS_MN_FILTERS-->", mn_filters)
+                    .replace("<!--NEWS_MN_ARTICLES-->", articles_mn()))
         (DIST / fn).write_text(clean(page(fn, title, desc, body), "/"), encoding="utf-8")
     (DIST / "en").mkdir()
     for fn, (title, desc, body) in PAGES_EN.items():

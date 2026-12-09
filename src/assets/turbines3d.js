@@ -25,7 +25,7 @@
     host.classList.add('has-3d');
     start();
   };
-  clean.src = 'images/hero-clean.jpg';
+  clean.src = (document.documentElement.getAttribute('data-base') || '') + 'images/hero-clean.jpg';
 
   function start() {
     var isMobile = window.innerWidth < 720;

@@ -1,3 +1,6 @@
+// Language + asset base for /en/ pages
+var CEA_EN = document.documentElement.lang === 'en';
+var CEA_BASE = document.documentElement.getAttribute('data-base') || '';
 (function () {
   document.documentElement.classList.remove('no-js');
 
@@ -8,7 +11,7 @@
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Цэс хаах' : 'Цэс нээх');
+      toggle.setAttribute('aria-label', open ? (CEA_EN ? 'Close menu' : 'Цэс хаах') : (CEA_EN ? 'Open menu' : 'Цэс нээх'));
       document.body.style.overflow = open ? 'hidden' : '';
     });
     nav.addEventListener('click', function (e) {
@@ -82,7 +85,7 @@
         return;
       }
       var data = new FormData(form);
-      var subject = data.get('subject') || form.getAttribute('data-subject') || 'Вэбсайтаас ирсэн хүсэлт';
+      var subject = data.get('subject') || form.getAttribute('data-subject') || (CEA_EN ? 'Website enquiry' : 'Вэбсайтаас ирсэн хүсэлт');
       var lines = [];
       data.forEach(function (val, key) {
         if (key !== 'subject' && val) lines.push(form.querySelector('[name="' + key + '"]').getAttribute('data-label') + ': ' + val);
@@ -93,7 +96,7 @@
       window.location.href = href;
       if (status) {
         status.className = 'form-status ok';
-        status.textContent = form.id === 'apply-form' ? 'Таны и-мэйл програм анкеттай нээгдлээ. CV-гээ хавсаргаад илгээнэ үү. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.' : 'Таны и-мэйл програм нээгдэнэ. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.';
+        status.textContent = CEA_EN ? (form.id === 'apply-form' ? 'Your email app has opened with your application. Please attach your CV and send it. If it did not open, write to info@cea.mn.' : 'Your email app will open. If it does not, please write to info@cea.mn.') : (form.id === 'apply-form' ? 'Таны и-мэйл програм анкеттай нээгдлээ. CV-гээ хавсаргаад илгээнэ үү. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.' : 'Таны и-мэйл програм нээгдэнэ. Нээгдэхгүй бол info@cea.mn хаяг руу шууд бичнэ үү.');
       }
     });
   });
@@ -102,7 +105,7 @@
   document.querySelectorAll('[data-apply]').forEach(function (a) {
     a.addEventListener('click', function () {
       var sel = document.getElementById('a-pos');
-      if (sel) sel.value = 'Ажлын анкет: ' + a.getAttribute('data-apply');
+      if (sel) sel.value = (a.getAttribute('data-apply-prefix') || 'Ажлын анкет: ') + a.getAttribute('data-apply');
     });
   });
 
@@ -153,7 +156,7 @@
     hero.classList.toggle('paused', p);
     if (play) {
       play.setAttribute('aria-pressed', p ? 'true' : 'false');
-      play.setAttribute('aria-label', p ? 'Слайдыг үргэлжлүүлэх' : 'Слайдыг зогсоох');
+      play.setAttribute('aria-label', p ? (CEA_EN ? 'Play slideshow' : 'Слайдыг үргэлжлүүлэх') : (CEA_EN ? 'Pause slideshow' : 'Слайдыг зогсоох'));
       play.querySelector('.i-pause').style.display = p ? 'none' : '';
       play.querySelector('.i-play').style.display = p ? '' : 'none';
     }
@@ -262,7 +265,7 @@
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = '#fff';
         var rt = p[0] > size * 0.62; ctx.textAlign = rt ? 'right' : 'left';
-        ctx.fillText('Цэций салхин парк', p[0] + (rt ? -12 : 12), p[1] + 4); ctx.textAlign = 'left';
+        ctx.fillText(CEA_EN ? 'Tsetsii Wind Farm' : 'Цэций салхин парк', p[0] + (rt ? -12 : 12), p[1] + 4); ctx.textAlign = 'left';
       }
     }
     onFrame = function (t, dt) {
@@ -294,14 +297,14 @@
       var hit = pick(e);
       hover = hit ? hit.f : null;
       if (hit && hit.f.properties.name) {
-        tip.textContent = hit.f.properties.name;
+        tip.textContent = (CEA_EN && hit.f.properties.en) || hit.f.properties.name;
         placeTip(hit);
       } else tip.classList.remove('on');
       if (reduce) draw(performance.now());
     });
     c.addEventListener('pointerleave', function () { hover = null; tip.classList.remove('on'); });
     c.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'touch') { var hit = pick(e); hover = hit ? hit.f : null; if (hit) { tip.textContent = hit.f.properties.name; placeTip(hit); } }
+      if (e.pointerType === 'touch') { var hit = pick(e); hover = hit ? hit.f : null; if (hit) { tip.textContent = (CEA_EN && hit.f.properties.en) || hit.f.properties.name; placeTip(hit); } }
       dragging = { x: e.clientX, y: e.clientY, r0: rot[0], r1: rot[1] };
       c.style.cursor = 'grabbing';
       try { c.setPointerCapture(e.pointerId); } catch (err) {}
@@ -344,7 +347,7 @@
         ctx.strokeStyle = 'rgba(200,243,29,' + (1 - pulse).toFixed(2) + ')';
         ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 6 + pulse * 22, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#C8F31D'; ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('Цэций, Монгол', mx + 14, my - 10);
+        ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(CEA_EN ? 'Tsetsii, Mongolia' : 'Цэций, Монгол', mx + 14, my - 10);
       }
     }
     onFrame = function (t, dt) { if (!reduce) rot += dt * 0.12; draw(t); };
@@ -354,9 +357,9 @@
   }
 
   Promise.all([
-    fetch('assets/countries.json').then(function (r) { if (!r.ok) throw new Error('no map'); return r.json(); }),
-    loadScript('assets/vendor/d3-array.min.js').then(function () { return loadScript('assets/vendor/d3-geo.min.js'); }),
-    loadScript('assets/vendor/topojson-client.min.js')
+    fetch(CEA_BASE + 'assets/countries.json').then(function (r) { if (!r.ok) throw new Error('no map'); return r.json(); }),
+    loadScript(CEA_BASE + 'assets/vendor/d3-array.min.js').then(function () { return loadScript(CEA_BASE + 'assets/vendor/d3-geo.min.js'); }),
+    loadScript(CEA_BASE + 'assets/vendor/topojson-client.min.js')
   ]).then(function (res) {
     if (!window.d3 || !d3.geoOrthographic || !window.topojson) throw new Error('libs');
     countriesGlobe(res[0]);

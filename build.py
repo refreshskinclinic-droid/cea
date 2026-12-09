@@ -19,6 +19,27 @@ NAV = [
 
 SUBNAV = {"about.html": [("structure.html", "Бүтэц, хаяг"), ("iso.html", "ISO стандарт")]}
 
+NAV_EN = [
+    ("index.html", "Home"),
+    ("about.html", "About Us"),
+    ("station.html", "Wind Farm"),
+    ("sustainability.html", "Sustainability"),
+    ("procurement.html", "Procurement"),
+    ("news.html", "News"),
+    ("careers.html", "Careers"),
+    ("contact.html", "Contact"),
+]
+SUBNAV_EN = {"about.html": [("structure.html", "Structure & Address"), ("iso.html", "ISO Standards")]}
+
+T = {
+    "mn": dict(skip="Үндсэн агуулга руу шилжих", home_aria="Клин Энержи Ази – Нүүр хуудас", nav_aria="Үндсэн цэс", partner="Хамтран ажиллах",
+               menu_open="Цэс нээх", submenu="дэд цэс", intro="Компанийн танилцуулга", home="Нүүр",
+               switch_label="EN", switch_title="English version", switch_lang="en"),
+    "en": dict(skip="Skip to main content", home_aria="Clean Energy Asia – Home", nav_aria="Main menu", partner="Partner with Us",
+               menu_open="Open menu", submenu="submenu", intro="Company Overview", home="Home",
+               switch_label="МН", switch_title="Монгол хувилбар", switch_lang="mn"),
+}
+
 ARROW = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>'
 
 TURBINES = '''<svg aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice">
@@ -39,34 +60,39 @@ def img(src, alt, cls=""):
     return f'<img src="images/{src}" alt="{alt}" loading="lazy" data-fallback class="{cls}">'
 
 
-def header(active):
+def header(active, lang="mn"):
+    t = T[lang]
+    nav, subnav = (NAV, SUBNAV) if lang == "mn" else (NAV_EN, SUBNAV_EN)
+    switch_href = ("en/" + active) if lang == "mn" else ("../" + active)
     def a(href, label, cls=""):
         cur = ' aria-current="page"' if href == active else ""
         return f'<a href="{href}"{cur}{cls}>{label}</a>'
     parts = []
-    for href, label in NAV[1:]:
-        if href in SUBNAV:
-            group = [href] + [h for h, _ in SUBNAV[href]]
+    for href, label in nav[1:]:
+        if href in subnav:
+            group = [href] + [h for h, _ in subnav[href]]
             on = " is-active" if active in group else ""
-            sub = "".join(a(h, l, ' class="sub"') for h, l in SUBNAV[href])
-            parts.append(f'<div class="nav-group{on}">{a(href, label)}<button class="sub-toggle" type="button" aria-expanded="false" aria-label="{label} дэд цэс"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="submenu">{a(href, "Компанийн танилцуулга", ' class="sub"')}{sub}</div></div>')
+            sub = "".join(a(h, l, ' class="sub"') for h, l in subnav[href])
+            parts.append(f'<div class="nav-group{on}">{a(href, label)}<button class="sub-toggle" type="button" aria-expanded="false" aria-label="{label} {t['submenu']}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button><div class="submenu">{a(href, t["intro"], ' class="sub"')}{sub}</div></div>')
         else:
             parts.append(a(href, label))
     links = "\n".join(parts)
-    return f'''<a class="skip" href="#main">Үндсэн агуулга руу шилжих</a>
+    return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="Клин Энержи Ази – Нүүр хуудас">
+    <a class="brand" href="index.html" aria-label="{t['home_aria']}">
       <img src="images/logo.gif" alt="" width="44" height="44" data-fallback>
       <span class="brand-name">CLEAN ENERGY ASIA</span>
     </a>
-    <nav id="main-nav" class="main-nav" aria-label="Үндсэн цэс">
+    <nav id="main-nav" class="main-nav" aria-label="{t['nav_aria']}">
       {links}
-      <a class="btn btn-lime nav-cta-mobile" href="partnership.html">Хамтран ажиллах</a>
+      <a class="lang-switch lang-mobile" href="{switch_href}" hreflang="{t['switch_lang']}" lang="{t['switch_lang']}" title="{t['switch_title']}">{t['switch_title']}</a>
+      <a class="btn btn-lime nav-cta-mobile" href="partnership.html">{t["partner"]}</a>
     </nav>
     <div class="header-cta">
-      <a class="btn btn-lime" href="partnership.html">Хамтран ажиллах</a>
-      <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Цэс нээх">
+      <a class="lang-switch" href="{switch_href}" hreflang="{t['switch_lang']}" lang="{t['switch_lang']}" title="{t['switch_title']}" aria-label="{t['switch_title']}">{t['switch_label']}</a>
+      <a class="btn btn-lime" href="partnership.html">{t["partner"]}</a>
+      <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{t['menu_open']}">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
     </div>
@@ -106,10 +132,42 @@ FOOTER = f'''<footer class="site-footer">
 </footer>'''
 
 
-def page(filename, title, description, body):
+FOOTER_EN = f'''<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-name" style="color:#fff;font-size:20px">CLEAN ENERGY ASIA</span>
+        <p>10th Floor, Naiman Zovkhis Building, 21 Seoul Street<br>Sukhbaatar District, 1st Khoroo, Ulaanbaatar 14251</p>
+        <p>Phone: <a href="tel:+97670003183">(976) 7000-3183</a><br>Email: <a href="mailto:info@cea.mn">info@cea.mn</a></p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer menu">
+        <a href="about.html">About Us</a>
+        <a href="station.html">Wind Farm</a>
+        <a href="sustainability.html">Sustainability</a>
+        <a href="procurement.html">Procurement</a>
+        <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
+        <a href="partnership.html">Partnership</a>
+        <a href="contact.html">Contact</a>
+        <a href="contact.html#feedback">Feedback</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Clean Energy Asia LLC. All rights reserved.</span>
+      <div class="social">
+        <a href="https://www.facebook.com/TsetsiiWindFarm" aria-label="Facebook – Tsetsii Wind Farm">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>'''
+
+
+def page(filename, title, description, body, lang="mn"):
     extra = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="assets/turbines3d.js"></script>\n') if filename == "index.html" else ""
     return f'''<!DOCTYPE html>
-<html lang="mn" class="no-js">
+<html lang="{lang}" class="no-js"{' data-base="../"' if lang == "en" else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -118,6 +176,8 @@ def page(filename, title, description, body):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
+<link rel="alternate" hreflang="mn" href="https://cea.mn/{filename}">
+<link rel="alternate" hreflang="en" href="https://cea.mn/en/{filename}">
 <meta property="og:image" content="images/hero.jpg">
 <link rel="icon" href="images/logo.gif">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,30 +186,45 @@ def page(filename, title, description, body):
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-{header(filename)}
+{header(filename, lang)}
 <main id="main">
 {body}
 </main>
-{FOOTER}
+{FOOTER if lang == "mn" else FOOTER_EN}
 <script src="assets/main.js"></script>
 {extra}</body>
 </html>
 '''
 
 
-def page_hero(eyebrow, h1, lead=""):
+def page_hero(eyebrow, h1, lead="", lang="mn"):
     lead_html = f'<p class="lead">{lead}</p>' if lead else ""
     return f'''<section class="page-hero">
   <div class="container">
     {DECO}
-    <p class="breadcrumb"><a href="index.html">Нүүр</a> / {eyebrow}</p>
+    <p class="breadcrumb"><a href="index.html">{T[lang]["home"]}</a> / {eyebrow}</p>
     <h1>{h1}</h1>
     {lead_html}
   </div>
 </section>'''
 
 
-def cta_pair():
+def cta_pair(lang="mn"):
+    if lang == "en":
+        return f'''<section class="section-tight">
+  <div class="container cta-pair">
+    <div class="cta cta-teal reveal">
+      <h2>Job Vacancies</h2>
+      <p>Join us in Mongolia's renewable energy sector.</p>
+      <a class="btn btn-white" href="careers.html">View vacancies {ARROW}</a>
+    </div>
+    <div class="cta cta-lime reveal">
+      <h2>Have a question?</h2>
+      <p>Get in touch with our team.</p>
+      <a class="btn btn-dark" href="contact.html">Contact us {ARROW}</a>
+    </div>
+  </div>
+</section>'''
     return f'''<section class="section-tight">
   <div class="container cta-pair">
     <div class="cta cta-teal reveal">
@@ -1133,7 +1208,15 @@ def build():
             shutil.copy(f, DIST / "images" / f.name)
     for fn, (title, desc, body) in PAGES.items():
         (DIST / fn).write_text(page(fn, title, desc, body), encoding="utf-8")
-    print("built", len(PAGES), "pages ->", DIST)
+    import re
+    from pages_en import PAGES_EN
+    (DIST / "en").mkdir()
+    for fn, (title, desc, body) in PAGES_EN.items():
+        html = page(fn, title, desc, body, "en")
+        html = re.sub(r'(src|href)="(images|assets)/', r'\1="../\2/', html)
+        html = html.replace('content="images/', 'content="../images/')
+        (DIST / "en" / fn).write_text(html, encoding="utf-8")
+    print("built", len(PAGES), "mn +", len(PAGES_EN), "en pages ->", DIST)
 
 
 if __name__ == "__main__":

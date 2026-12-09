@@ -63,7 +63,8 @@ def img(src, alt, cls=""):
 def header(active, lang="mn"):
     t = T[lang]
     nav, subnav = (NAV, SUBNAV) if lang == "mn" else (NAV_EN, SUBNAV_EN)
-    switch_href = ("en/" + active) if lang == "mn" else ("../" + active)
+    _n = "" if active == "index.html" else active[:-5]
+    switch_href = ("/en/" + _n) if lang == "mn" else ("/" + _n)
     def a(href, label, cls=""):
         cur = ' aria-current="page"' if href == active else ""
         return f'<a href="{href}"{cur}{cls}>{label}</a>'
@@ -167,7 +168,7 @@ FOOTER_EN = f'''<footer class="site-footer">
 def page(filename, title, description, body, lang="mn"):
     extra = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="assets/turbines3d.js"></script>\n') if filename == "index.html" else ""
     return f'''<!DOCTYPE html>
-<html lang="{lang}" class="no-js"{' data-base="../"' if lang == "en" else ""}>
+<html lang="{lang}" class="no-js" data-base="/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1206,16 +1207,26 @@ def build():
     if (SRC / "images").exists():
         for f in (SRC / "images").iterdir():
             shutil.copy(f, DIST / "images" / f.name)
-    for fn, (title, desc, body) in PAGES.items():
-        (DIST / fn).write_text(page(fn, title, desc, body), encoding="utf-8")
     import re
     from pages_en import PAGES_EN
+
+    def clean(html, prefix):
+        # root-absolute, extension-less URLs: about.html -> /about, index.html -> /
+        def page_url(m):
+            attr, up, name, rest = m.group(1), m.group(2), m.group(3), m.group(4)
+            base = "/" if up else prefix
+            return f'{attr}="{base}{"" if name == "index" else name}{rest or ""}'
+        html = re.sub(r'(href)="(\.\./)?([a-z0-9-]+)\.html([#?][^"]*)?"', lambda m: page_url(m) + '"', html)
+        html = re.sub(r'(src|href|content)="(?:\.\./)?(images|assets)/', r'\1="/\2/', html)
+        html = html.replace('https://cea.mn/index.html', 'https://cea.mn/').replace('https://cea.mn/en/index.html', 'https://cea.mn/en/')
+        html = re.sub(r'(https://cea\.mn/(?:en/)?[a-z0-9-]+)\.html', r'\1', html)
+        return html
+
+    for fn, (title, desc, body) in PAGES.items():
+        (DIST / fn).write_text(clean(page(fn, title, desc, body), "/"), encoding="utf-8")
     (DIST / "en").mkdir()
     for fn, (title, desc, body) in PAGES_EN.items():
-        html = page(fn, title, desc, body, "en")
-        html = re.sub(r'(src|href)="(images|assets)/', r'\1="../\2/', html)
-        html = html.replace('content="images/', 'content="../images/')
-        (DIST / "en" / fn).write_text(html, encoding="utf-8")
+        (DIST / "en" / fn).write_text(clean(page(fn, title, desc, body, "en"), "/en/"), encoding="utf-8")
     print("built", len(PAGES), "mn +", len(PAGES_EN), "en pages ->", DIST)
 
 
